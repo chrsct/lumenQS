@@ -1,0 +1,3 @@
+[templates.lumenqs]
+input_path = "~/.config/matugen/templates/lumenqs-colors.json"
+output_path = "~/.config/quickshell/lumenqs/colors.json"

@@ -1,0 +1,8 @@
+{
+    "frameBg": "{{colors.surface_container_lowest.default.hex}}",
+    "surface": "{{colors.surface_container.default.hex}}",
+    "surfaceHigh": "{{colors.surface_container_high.default.hex}}",
+    "accent": "{{colors.primary.default.hex}}",
+    "textPrimary": "{{colors.on_surface.default.hex}}",
+    "textMuted": "{{colors.on_surface_variant.default.hex}}"
+}
