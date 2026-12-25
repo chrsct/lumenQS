@@ -167,9 +167,10 @@ hl.config({
         },
         blur = {
             enabled = true,
-            size = 3,
-            passes = 1,
-            vibrancy = 0.1696,
+            size = 8,
+            passes = 3,
+            new_optimizations = true,
+            vibrancy = 0.2,
         },
         motion_blur = {
             enabled = true,
@@ -210,29 +211,15 @@ hl.config({
 hl.on("hyprland.start", function()
     hl.exec_cmd("kitty -1 --start-as=hidden")
     hl.exec_cmd("waybar &")
-    hl.exec_cmd("dunst -config <(envsubst < ~/.config/dunst/dunstrc) &")
-    hl.exec_cmd("~/.config/hypr/wallpaper.sh \"$(cat ~/.config/hypr/current_wallpaper 2>/dev/null || echo \"$HOME/Pictures/wallpaper/arch1.png\")\"")
+    hl.exec_cmd("awww-daemon &")    
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP &")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 11'")
     hl.exec_cmd("~/.config/hypr/battery.sh &")
 end)
 
 hl.layer_rule({
-    name = "lumenqs-hub-blur",
-    match = { namespace = "lumenqs-hub" },
+    name = "lumenqs-blur",
+    match = { namespace = "^lumenqs-.*" },
     blur = true,
-    ignore_alpha = 0.35,
-})
-
-hl.layer_rule({
-    name = "lumenqs-settings-blur",
-    match = { namespace = "lumenqs-settings" },
-    blur = true,
-    ignore_alpha = 0.35,
-})
-
-hl.layer_rule({
-    name = "lumenqs-no-blur",
-    match = { namespace = "^lumenqs-(bar|frame)$" },
-    blur = false,
+    ignore_alpha = 0.2,
 })
