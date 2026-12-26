@@ -972,8 +972,6 @@ PanelWindow {
                             }
                         }
 
-                        Item { Layout.fillHeight: true }
-
                         RowLayout {
                             Layout.fillWidth: true
                             Text { text: "Battery"; color: Theme.textMuted; font.family: Theme.font; font.pixelSize: Theme.fontSize }
@@ -989,57 +987,287 @@ PanelWindow {
                             }
                         }
 
+                        Text {
+                            text: "Screen & Sleep"
+                            color: Theme.textMuted
+                            font.family: Theme.font
+                            font.pixelSize: Theme.fontSize - 2
+                            font.weight: Font.DemiBold
+                        }
+
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: 10
 
-                            Rectangle {
-                                Layout.fillWidth: true
-                                height: 36
-                                radius: 18
-                                color: lockBtnMouse.containsMouse ? Theme.surfaceHigh : Theme.frameBg
-                                RowLayout {
-                                    anchors.centerIn: parent
-                                    spacing: 6
-                                    Text { text: "󰌾"; color: Theme.accent; font.family: Theme.iconFont; font.pixelSize: Theme.fontSize + 1 }
-                                    Text { text: "Lock"; color: Theme.textPrimary; font.family: Theme.font; font.pixelSize: Theme.fontSize - 1; font.weight: Font.DemiBold }
+                            ColumnLayout {
+                                spacing: 1
+                                Text {
+                                    text: "Auto-Lock"
+                                    color: Theme.textPrimary
+                                    font.family: Theme.font
+                                    font.pixelSize: Theme.fontSize
+                                    font.weight: Font.Medium
                                 }
-                                MouseArea {
-                                    id: lockBtnMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        ShellState.settingsOpen = false
-                                        ShellState.locked = true
+                                Text {
+                                    text: ShellState.idleLockEnabled ? ("After " + ShellState.lockTimeoutMin + " min idle") : "Never"
+                                    color: Theme.textMuted
+                                    font.family: Theme.font
+                                    font.pixelSize: Theme.fontSize - 2
+                                }
+                            }
+
+                            Item { Layout.fillWidth: true }
+
+                            RowLayout {
+                                spacing: 4
+                                visible: ShellState.idleLockEnabled
+
+                                Rectangle {
+                                    width: 28; height: 28; radius: 14
+                                    color: lockMinusMouse.containsMouse ? Theme.accent : Theme.surfaceHigh
+                                    Behavior on color { ColorAnimation { duration: 120 } }
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "−"
+                                        color: lockMinusMouse.containsMouse ? Theme.frameBg : Theme.textPrimary
+                                        font.family: Theme.font
+                                        font.pixelSize: Theme.fontSize + 1
+                                        font.weight: Font.Bold
+                                    }
+                                    MouseArea {
+                                        id: lockMinusMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            var next = Math.max(1, ShellState.lockTimeoutMin - 1)
+                                            ShellState.lockTimeoutMin = next
+                                            SettingsPersistence.set("lockTimeoutMin", next)
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 58; height: 28; radius: 14
+                                    color: Theme.surfaceHigh
+                                    Row {
+                                        anchors.centerIn: parent
+                                        spacing: 2
+                                        TextInput {
+                                            id: lockMinInput
+                                            width: 26
+                                            horizontalAlignment: Text.AlignRight
+                                            text: String(ShellState.lockTimeoutMin)
+                                            color: Theme.textPrimary
+                                            font.family: Theme.font
+                                            font.pixelSize: Theme.fontSize - 1
+                                            font.weight: Font.DemiBold
+                                            validator: IntValidator { bottom: 1; top: 120 }
+                                            selectByMouse: true
+                                            onEditingFinished: {
+                                                var v = parseInt(text)
+                                                if (isNaN(v) || v < 1) v = 1
+                                                if (v > 120) v = 120
+                                                ShellState.lockTimeoutMin = v
+                                                SettingsPersistence.set("lockTimeoutMin", v)
+                                                text = String(v)
+                                            }
+                                        }
+                                        Text {
+                                            text: "m"
+                                            color: Theme.textMuted
+                                            font.family: Theme.font
+                                            font.pixelSize: Theme.fontSize - 2
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 28; height: 28; radius: 14
+                                    color: lockPlusMouse.containsMouse ? Theme.accent : Theme.surfaceHigh
+                                    Behavior on color { ColorAnimation { duration: 120 } }
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "+"
+                                        color: lockPlusMouse.containsMouse ? Theme.frameBg : Theme.textPrimary
+                                        font.family: Theme.font
+                                        font.pixelSize: Theme.fontSize + 1
+                                        font.weight: Font.Bold
+                                    }
+                                    MouseArea {
+                                        id: lockPlusMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            var next = Math.min(120, ShellState.lockTimeoutMin + 1)
+                                            ShellState.lockTimeoutMin = next
+                                            SettingsPersistence.set("lockTimeoutMin", next)
+                                        }
                                     }
                                 }
                             }
 
                             Rectangle {
-                                Layout.fillWidth: true
-                                height: 36
-                                radius: 18
-                                color: sleepBtnMouse.containsMouse ? Theme.surfaceHigh : Theme.frameBg
-                                RowLayout {
-                                    anchors.centerIn: parent
-                                    spacing: 6
-                                    Text { text: "󰤄"; color: Theme.accent; font.family: Theme.iconFont; font.pixelSize: Theme.fontSize + 1 }
-                                    Text { text: "Sleep"; color: Theme.textPrimary; font.family: Theme.font; font.pixelSize: Theme.fontSize - 1; font.weight: Font.DemiBold }
+                                width: 46; height: 26; radius: 13
+                                color: ShellState.idleLockEnabled ? Theme.accent : Theme.surfaceHigh
+                                Behavior on color { ColorAnimation { duration: 150 } }
+                                Rectangle {
+                                    width: 20; height: 20; radius: ShellState.idleLockEnabled ? 7 : 10; y: 3
+                                    x: ShellState.idleLockEnabled ? 23 : 3
+                                    color: Theme.frameBg
+                                    Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutQuint } }
+                                    Behavior on radius { NumberAnimation { duration: 120; easing.type: Easing.OutQuint } }
                                 }
                                 MouseArea {
-                                    id: sleepBtnMouse
                                     anchors.fill: parent
-                                    hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
-                                        ShellState.settingsOpen = false
-                                        ShellState.locked = true
-                                        Quickshell.execDetached(["systemctl", "suspend"])
+                                        ShellState.idleLockEnabled = !ShellState.idleLockEnabled
+                                        SettingsPersistence.set("idleLockEnabled", ShellState.idleLockEnabled)
+                                        settingsWin.notifyChange(ShellState.idleLockEnabled ? ("Auto-Lock: " + ShellState.lockTimeoutMin + " min") : "Auto-Lock: Never")
                                     }
                                 }
                             }
                         }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 10
+
+                            ColumnLayout {
+                                spacing: 1
+                                Text {
+                                    text: "Auto-Suspend"
+                                    color: Theme.textPrimary
+                                    font.family: Theme.font
+                                    font.pixelSize: Theme.fontSize
+                                    font.weight: Font.Medium
+                                }
+                                Text {
+                                    text: ShellState.autoSuspendEnabled ? ("After " + ShellState.suspendTimeoutMin + " min idle") : "Never"
+                                    color: Theme.textMuted
+                                    font.family: Theme.font
+                                    font.pixelSize: Theme.fontSize - 2
+                                }
+                            }
+
+                            Item { Layout.fillWidth: true }
+
+                            RowLayout {
+                                spacing: 4
+                                visible: ShellState.autoSuspendEnabled
+
+                                Rectangle {
+                                    width: 28; height: 28; radius: 14
+                                    color: suspMinusMouse.containsMouse ? Theme.accent : Theme.surfaceHigh
+                                    Behavior on color { ColorAnimation { duration: 120 } }
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "−"
+                                        color: suspMinusMouse.containsMouse ? Theme.frameBg : Theme.textPrimary
+                                        font.family: Theme.font
+                                        font.pixelSize: Theme.fontSize + 1
+                                        font.weight: Font.Bold
+                                    }
+                                    MouseArea {
+                                        id: suspMinusMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            var next = Math.max(1, ShellState.suspendTimeoutMin - 5)
+                                            ShellState.suspendTimeoutMin = next
+                                            SettingsPersistence.set("suspendTimeoutMin", next)
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 58; height: 28; radius: 14
+                                    color: Theme.surfaceHigh
+                                    Row {
+                                        anchors.centerIn: parent
+                                        spacing: 2
+                                        TextInput {
+                                            id: suspMinInput
+                                            width: 26
+                                            horizontalAlignment: Text.AlignRight
+                                            text: String(ShellState.suspendTimeoutMin)
+                                            color: Theme.textPrimary
+                                            font.family: Theme.font
+                                            font.pixelSize: Theme.fontSize - 1
+                                            font.weight: Font.DemiBold
+                                            validator: IntValidator { bottom: 1; top: 240 }
+                                            selectByMouse: true
+                                            onEditingFinished: {
+                                                var v = parseInt(text)
+                                                if (isNaN(v) || v < 1) v = 1
+                                                if (v > 240) v = 240
+                                                ShellState.suspendTimeoutMin = v
+                                                SettingsPersistence.set("suspendTimeoutMin", v)
+                                                text = String(v)
+                                            }
+                                        }
+                                        Text {
+                                            text: "m"
+                                            color: Theme.textMuted
+                                            font.family: Theme.font
+                                            font.pixelSize: Theme.fontSize - 2
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 28; height: 28; radius: 14
+                                    color: suspPlusMouse.containsMouse ? Theme.accent : Theme.surfaceHigh
+                                    Behavior on color { ColorAnimation { duration: 120 } }
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "+"
+                                        color: suspPlusMouse.containsMouse ? Theme.frameBg : Theme.textPrimary
+                                        font.family: Theme.font
+                                        font.pixelSize: Theme.fontSize + 1
+                                        font.weight: Font.Bold
+                                    }
+                                    MouseArea {
+                                        id: suspPlusMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            var next = Math.min(240, ShellState.suspendTimeoutMin + 5)
+                                            ShellState.suspendTimeoutMin = next
+                                            SettingsPersistence.set("suspendTimeoutMin", next)
+                                        }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                width: 46; height: 26; radius: 13
+                                color: ShellState.autoSuspendEnabled ? Theme.accent : Theme.surfaceHigh
+                                Behavior on color { ColorAnimation { duration: 150 } }
+                                Rectangle {
+                                    width: 20; height: 20; radius: ShellState.autoSuspendEnabled ? 7 : 10; y: 3
+                                    x: ShellState.autoSuspendEnabled ? 23 : 3
+                                    color: Theme.frameBg
+                                    Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutQuint } }
+                                    Behavior on radius { NumberAnimation { duration: 120; easing.type: Easing.OutQuint } }
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        ShellState.autoSuspendEnabled = !ShellState.autoSuspendEnabled
+                                        SettingsPersistence.set("autoSuspendEnabled", ShellState.autoSuspendEnabled)
+                                        settingsWin.notifyChange(ShellState.autoSuspendEnabled ? ("Auto-Suspend: " + ShellState.suspendTimeoutMin + " min") : "Auto-Suspend: Never")
+                                    }
+                                }
+                            }
+                        }
+
+                        Item { Layout.fillHeight: true }
                     }
 
                         ColumnLayout {

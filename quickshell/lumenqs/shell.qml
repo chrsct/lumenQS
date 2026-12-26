@@ -1,6 +1,7 @@
 //@ pragma UseQApplication
 import Quickshell 0.1
 import Quickshell.Io
+import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Services.UPower
 import QtQuick
@@ -133,6 +134,39 @@ ShellRoot {
         ShellState.transparentBg = SettingsPersistence.get("transparentBg", true)
         ShellState.powerProfile = SettingsPersistence.get("powerProfile", "balanced")
         ShellState.caffeineOn = SettingsPersistence.get("caffeineOn", false)
+        ShellState.idleLockEnabled = SettingsPersistence.get("idleLockEnabled", true)
+        ShellState.lockTimeoutMin = SettingsPersistence.get("lockTimeoutMin", 5)
+        ShellState.autoSuspendEnabled = SettingsPersistence.get("autoSuspendEnabled", false)
+        ShellState.suspendTimeoutMin = SettingsPersistence.get("suspendTimeoutMin", 15)
+    }
+
+    IdleMonitor {
+        id: idleLockMonitor
+        enabled: ShellState.idleLockEnabled && !ShellState.caffeineOn && !ShellState.locked
+        timeout: Math.max(1, ShellState.lockTimeoutMin) * 60
+        respectInhibitors: false
+        onIsIdleChanged: {
+            if (isIdle && enabled) {
+                ShellState.closeAllPopups()
+                ShellState.powerMenuOpen = false
+                ShellState.locked = true
+            }
+        }
+    }
+
+    IdleMonitor {
+        id: idleSuspendMonitor
+        enabled: ShellState.autoSuspendEnabled && !ShellState.caffeineOn
+        timeout: Math.max(1, ShellState.suspendTimeoutMin) * 60
+        respectInhibitors: false
+        onIsIdleChanged: {
+            if (isIdle && enabled) {
+                ShellState.closeAllPopups()
+                ShellState.powerMenuOpen = false
+                ShellState.locked = true
+                Quickshell.execDetached(["systemctl", "suspend"])
+            }
+        }
     }
 
     property bool lowBat20Notified: false
