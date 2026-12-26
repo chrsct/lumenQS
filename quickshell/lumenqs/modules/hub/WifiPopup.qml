@@ -287,29 +287,6 @@ PanelWindow {
                     font.pixelSize: Theme.fontSize + 5
                 }
 
-                Rectangle {
-                    width: 26
-                    height: 26
-                    radius: 8
-                    color: closeWifiMouse.containsMouse ? Theme.surfaceHigh : Theme.surface
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "󰅀"
-                        color: closeWifiMouse.containsMouse ? Theme.accent : Theme.textPrimary
-                        font.family: Theme.iconFont
-                        font.pixelSize: Theme.fontSize + 1
-                    }
-
-                    MouseArea {
-                        id: closeWifiMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: ShellState.wifiOpen = false
-                    }
-                }
-
                 Column {
                     Layout.fillWidth: true
                     Text {
