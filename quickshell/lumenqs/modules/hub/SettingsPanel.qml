@@ -107,8 +107,7 @@ PanelWindow {
         { id: "obsidian", label: "Obsidian", color: "#7DD3FC" },
         { id: "nord", label: "Nord", color: "#88C0D0" },
         { id: "mono", label: "Mono", color: "#F5F5F5" },
-        { id: "colorblind", label: "Contrast", color: "#38BDF8" },
-        { id: "custom", label: "Custom", color: ShellState.customAccent }
+        { id: "colorblind", label: "Contrast", color: "#38BDF8" }
     ]
 
     MouseArea {
@@ -381,8 +380,8 @@ PanelWindow {
 
                                         Text {
                                             anchors.centerIn: parent
-                                            visible: modelData.id === "auto" || modelData.id === "custom"
-                                            text: modelData.id === "auto" ? "󰏘" : "󰌁"
+                                            visible: modelData.id === "auto"
+                                            text: "󰏘"
                                             color: Theme.frameBg
                                             font.family: Theme.iconFont
                                             font.pixelSize: isActive ? 15 : 12
@@ -403,76 +402,6 @@ PanelWindow {
                         }
 
                         Item { Layout.fillHeight: true }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            visible: ShellState.themeMode === "custom"
-                            spacing: 10
-
-                            RowLayout {
-                                Layout.fillWidth: true
-                                Text { text: "Custom Accent"; color: Theme.textMuted; font.family: Theme.font; font.pixelSize: Theme.fontSize - 2 }
-                                Item { Layout.fillWidth: true }
-                                Text { text: ShellState.customAccent.toUpperCase(); color: Theme.accent; font.family: Theme.iconFont; font.pixelSize: Theme.fontSize - 2 }
-                            }
-
-                            Rectangle {
-                                id: hueBar
-                                Layout.fillWidth: true
-                                height: 18
-                                radius: 9
-                                gradient: Gradient {
-                                    orientation: Gradient.Horizontal
-                                    GradientStop { position: 0.00; color: "#FF3B30" }
-                                    GradientStop { position: 0.17; color: "#FFCC00" }
-                                    GradientStop { position: 0.33; color: "#34C759" }
-                                    GradientStop { position: 0.50; color: "#00C7BE" }
-                                    GradientStop { position: 0.67; color: "#007AFF" }
-                                    GradientStop { position: 0.83; color: "#AF52DE" }
-                                    GradientStop { position: 1.00; color: "#FF2D55" }
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    function pickHue(mx) {
-                                        var h = Math.max(0, Math.min(1, mx / width))
-                                        var c = Qt.hsla(h, 0.82, 0.56, 1.0).toString()
-                                        ShellState.customAccent = c
-                                        SettingsPersistence.set("customAccent", c)
-                                    }
-                                    onClicked: function(mouse) { pickHue(mouse.x) }
-                                    onPositionChanged: function(mouse) { if (pressed) pickHue(mouse.x) }
-                                }
-                            }
-
-                            RowLayout {
-                                Layout.fillWidth: true
-                                Text { text: "Custom Base"; color: Theme.textMuted; font.family: Theme.font; font.pixelSize: Theme.fontSize - 2 }
-                                Item { Layout.fillWidth: true }
-                                Row {
-                                    spacing: 8
-                                    Repeater {
-                                        model: ["#0B0D12", "#12121A", "#1A1B26", "#1E1E2E", "#191724", "#18181B"]
-                                        Rectangle {
-                                            required property string modelData
-                                            width: 22; height: 22; radius: 11
-                                            color: modelData
-                                            border.width: ShellState.customBg === modelData ? 2 : 1
-                                            border.color: ShellState.customBg === modelData ? Theme.accent : Theme.surfaceHigh
-                                            MouseArea {
-                                                anchors.fill: parent
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked: {
-                                                    ShellState.customBg = modelData
-                                                    SettingsPersistence.set("customBg", modelData)
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
 
                         RowLayout {
                             Layout.fillWidth: true
