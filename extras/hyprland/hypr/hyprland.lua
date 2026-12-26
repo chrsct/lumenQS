@@ -83,6 +83,7 @@ hl.bind("SUPER + Super_L", hl.dsp.exec_cmd("qs -c lumenqs ipc call lumenqs toggl
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("qs -c lumenqs ipc call lumenqs toggleMenu"))
+hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("qs -c lumenqs ipc call lumenqs togglePower"))
 hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("qs -c lumenqs ipc call lumenqs toggleSettings"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
@@ -213,13 +214,13 @@ end)
 
 hl.layer_rule({
     name = "lumenqs-lock-blur",
-    match = { namespace = "^lumenqs-(lock|special)$" },
+    match = { namespace = "^lumenqs-(lock|special|power)$" },
     blur = true,
     ignore_alpha = 0.0,
 })
 
 hl.layer_rule({
     name = "lumenqs-no-blur",
-    match = { namespace = "^lumenqs-(?!lock|special).*" },
+    match = { namespace = "^lumenqs-(?!lock|special|power).*" },
     blur = false,
 })
