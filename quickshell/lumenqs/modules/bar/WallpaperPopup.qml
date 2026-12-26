@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import "../../commons"
 
 PanelWindow {
@@ -32,6 +33,13 @@ PanelWindow {
     readonly property real radius: (Config.cornerRadius !== undefined ? Config.cornerRadius : 18)
     readonly property string wallDir: Quickshell.env("HOME") + "/Pictures/wallpaper"
     property var wallpapers: []
+    property int selectedIndex: 0
+
+    function applyWallpaper(file) {
+        var fullPath = popup.wallDir + "/" + file
+        Quickshell.execDetached(["sh", "-c", "\"$HOME/.config/hypr/wallpaper.sh\" \"$1\"; \"$HOME/.config/quickshell/wallpaper.sh\" \"$1\"", "_", fullPath])
+        ShellState.wallpaperOpen = false
+    }
 
     Process {
         id: listProc
@@ -60,7 +68,9 @@ PanelWindow {
                 ShellState.notifOpen = false
                 ShellState.settingsOpen = false
                 ShellState.wifiOpen = false
+                popup.selectedIndex = 0
                 listProc.running = true
+                card.forceActiveFocus()
             }
         }
     }
@@ -146,6 +156,24 @@ PanelWindow {
             color: Theme.frameBg
             focus: ShellState.wallpaperOpen
             Keys.onEscapePressed: ShellState.wallpaperOpen = false
+            Keys.onLeftPressed: {
+                if (popup.selectedIndex > 0) {
+                    popup.selectedIndex--
+                    wallList.positionViewAtIndex(popup.selectedIndex, ListView.Contain)
+                }
+            }
+            Keys.onRightPressed: {
+                if (popup.selectedIndex < popup.wallpapers.length - 1) {
+                    popup.selectedIndex++
+                    wallList.positionViewAtIndex(popup.selectedIndex, ListView.Contain)
+                }
+            }
+            Keys.onReturnPressed: {
+                if (popup.wallpapers.length > 0) {
+                    var idx = Math.max(0, Math.min(popup.selectedIndex, popup.wallpapers.length - 1))
+                    popup.applyWallpaper(popup.wallpapers[idx])
+                }
+            }
 
             MouseArea {
                 anchors.fill: parent
@@ -177,6 +205,7 @@ PanelWindow {
                 }
 
                 ListView {
+                    id: wallList
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     orientation: ListView.Horizontal
@@ -184,17 +213,32 @@ PanelWindow {
                     clip: true
                     model: popup.wallpapers
 
-                    delegate: Rectangle {
+                    WheelHandler {
+                        onWheel: function(event) {
+                            var delta = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x
+                            wallList.contentX = Math.max(0, Math.min(Math.max(0, wallList.contentWidth - wallList.width), wallList.contentX - delta))
+                        }
+                    }
+
+                    delegate: Item {
                         required property string modelData
+                        required property int index
+                        property bool isSelected: index === popup.selectedIndex
                         width: 260
                         height: ListView.view.height
-                        radius: 16
-                        color: Theme.surface
-                        clip: true
-                        scale: wallMouse.containsMouse ? 0.97 : 1.0
+                        scale: wallMouse.containsMouse || isSelected ? 0.98 : 1.0
                         Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutQuint } }
 
+                        Rectangle {
+                            id: thumbMask
+                            anchors.fill: parent
+                            radius: 16
+                            visible: false
+                            layer.enabled: true
+                        }
+
                         Image {
+                            id: thumbImg
                             anchors.fill: parent
                             source: "file://" + popup.wallDir + "/" + modelData
                             fillMode: Image.PreserveAspectCrop
@@ -203,6 +247,23 @@ PanelWindow {
                             mipmap: true
                             asynchronous: true
                             smooth: true
+                            visible: false
+                            layer.enabled: true
+                        }
+
+                        MultiEffect {
+                            anchors.fill: parent
+                            source: thumbImg
+                            maskEnabled: true
+                            maskSource: thumbMask
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 16
+                            color: "transparent"
+                            border.width: parent.isSelected ? 2.5 : 0
+                            border.color: Theme.accent
                         }
 
                         MouseArea {
@@ -210,11 +271,8 @@ PanelWindow {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                var fullPath = popup.wallDir + "/" + modelData
-                                Quickshell.execDetached(["sh", "-c", "\"$HOME/.config/hypr/wallpaper.sh\" \"$1\"; \"$HOME/.config/quickshell/wallpaper.sh\" \"$1\"", "_", fullPath])
-                                ShellState.wallpaperOpen = false
-                            }
+                            onEntered: popup.selectedIndex = index
+                            onClicked: popup.applyWallpaper(modelData)
                         }
                     }
                 }
