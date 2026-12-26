@@ -10,6 +10,7 @@ import "./modules/bar"
 import "./modules/hub"
 
 ShellRoot {
+    SpecialIndicator {}
     ScreenFrame {}
     Bar {
         id: bar
@@ -23,7 +24,6 @@ ShellRoot {
     QuickHubPopup {}
     ClockPopup {}
     NotificationPanel {}
-    SpecialIndicator {}
     WallpaperPopup {}
     AppLauncher {}
     OsdPopup {
