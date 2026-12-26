@@ -1,17 +1,27 @@
 # LumenQS
 
-A minimal Hyprland shell built with [Quickshell](https://quickshell.outfoxxed.me/).
+A Hyprland shell built with [Quickshell](https://quickshell.outfoxxed.me/), featuring a wraparound screen frame and connected morphing drawers.
+
+## Screenshots
+
+| Desktop | Side Menu |
+| :---: | :---: |
+| ![Desktop](assets/desktop.png) | ![Side Menu](assets/menu.png) |
+
+| App Launcher | Settings |
+| :---: | :---: |
+| ![App Launcher](assets/launcher.png) | ![Settings](assets/settings.png) |
 
 <details>
 <summary><strong>What's included</strong></summary>
 
 | Component | Highlights |
 | :--- | :--- |
-| **Top Bar** | Workspaces, live `cava` media pill, system tray, 3-bar perf pill, battery wave, light/dark toggle, clock |
-| **Side Menu** | Theme swatches, volume & brightness sliders, power profiles, keep awake, eye care, calendar |
-| **Quick Hub** | Bottom-right Wi-Fi & Bluetooth (BlueZ) drawers |
+| **Top Bar** | Workspaces, live media-visualizer, system tray, performance, battery, light/dark toggle, date & time |
+| **Side Menu** | Theme swatches, volume & brightness sliders, power profiles, keep awake, eye care & calendar |
+| **Quick Hub** | Wi-Fi & Bluetooth (BlueZ) drawers |
 | **App Launcher** | 4-column app grid with search & arrow-key navigation |
-| **Wallpaper Picker** | `awww` animated transitions + `pywal` auto-theming |
+| **Wallpaper** | `awww` animated transitions + `pywal` auto-theming |
 | **Settings** | Custom theme maker, fonts, date/time formats, live Hyprland display controls, power |
 | **System UI** | Grouped notifications, PAM lock screen, volume/brightness OSD |
 | **Extras** | Matching `hyprland.lua`, `kitty`, and `fastfetch` configs |
@@ -23,10 +33,10 @@ A minimal Hyprland shell built with [Quickshell](https://quickshell.outfoxxed.me
 
 | Keybind | Action |
 | :--- | :--- |
-| `Super` (tap) | App launcher |
+| `Super` | App launcher |
 | `Super + M` | Side menu |
 | `Super + ,` | Settings |
-| `Super + L` | Wallpaper picker |
+| `Super + L` | Wallpaper |
 | `Super + Q` | Terminal (Kitty) |
 | `Super + C` | Close window |
 | `Super + E` | File manager |
@@ -34,6 +44,27 @@ A minimal Hyprland shell built with [Quickshell](https://quickshell.outfoxxed.me
 | `Super + S` | Special workspace |
 | `XF86Audio*` | Volume / Mute + OSD |
 | `XF86MonBrightness*` | Brightness + OSD |
+
+</details>
+
+<details>
+<summary><strong>Dependencies</strong></summary>
+
+| Package | Used for |
+| :--- | :--- |
+| `quickshell` | Core shell framework |
+| `awww` | Animated wallpaper backend |
+| `hyprsunset` | Eye care / night light |
+| `cava` | Live audio visualizer in top bar |
+| `networkmanager` | Wi-Fi drawer & controls |
+| `bluez` / `bluez-utils` | Bluetooth drawer & controls |
+| `wireplumber` | Volume slider & OSD (`wpctl`) |
+| `brightnessctl` | Brightness slider & OSD |
+| `power-profiles-daemon` | Power profile switcher |
+| `libnotify` | System & settings notifications |
+| `python-pywal` *(optional)* | Auto wallpaper color palette |
+| `jq` | Palette JSON parsing |
+| `ttf-jetbrains-mono-nerd`, `inter-font`, `noto-fonts` | UI & icon fonts |
 
 </details>
 
