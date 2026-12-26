@@ -4,7 +4,7 @@ A Hyprland shell built with [Quickshell](https://quickshell.outfoxxed.me/), feat
 
 ## Screenshots
 
-| Desktop | Side Menu |
+| Desktop | Menus |
 | :---: | :---: |
 | ![Desktop](assets/desktop.png) | ![Menus](assets/menu.png) |
 
