@@ -368,7 +368,10 @@ PanelWindow {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: ShellState.notifOpen = !ShellState.notifOpen
+                        onClicked: {
+                            ShellState.launcherOpen = false
+                            ShellState.notifOpen = !ShellState.notifOpen
+                        }
                     }
                 }
 

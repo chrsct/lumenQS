@@ -57,6 +57,7 @@ ShellRoot {
 
         function toggleLauncher() {
             if (ShellState.locked || ShellState.powerMenuOpen) return
+            ShellState.notifOpen = false
             ShellState.launcherOpen = !ShellState.launcherOpen
         }
 
