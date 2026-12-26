@@ -9,7 +9,7 @@ import "../../commons"
 PanelWindow {
     id: settingsWin
 
-    visible: ShellState.settingsOpen || drawerContainer.opacity > 0
+    visible: ShellState.settingsOpen || drawerContainer.height > 0
 
     anchors {
         top: true
@@ -126,9 +126,7 @@ PanelWindow {
             bottomMargin: 8
             horizontalCenter: parent.horizontalCenter
         }
-        opacity: ShellState.settingsOpen ? 1.0 : 0.0
         Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.OutQuint } }
-        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
         Canvas {
             id: leftEar
@@ -319,7 +317,6 @@ PanelWindow {
                                 y: settingsWin.activeTab === "appearance" ? 0 : 10
                                 Behavior on y { NumberAnimation { duration: 240; easing.type: Easing.OutQuint } }
                             }
-                            Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                             spacing: 16
 
                         RowLayout {
@@ -531,7 +528,6 @@ PanelWindow {
                                 y: settingsWin.activeTab === "datetime" ? 0 : 10
                                 Behavior on y { NumberAnimation { duration: 240; easing.type: Easing.OutQuint } }
                             }
-                            Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                             spacing: 14
 
                         Text {
@@ -760,7 +756,6 @@ PanelWindow {
                                 y: settingsWin.activeTab === "display" ? 0 : 10
                                 Behavior on y { NumberAnimation { duration: 240; easing.type: Easing.OutQuint } }
                             }
-                            Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                             spacing: 12
 
                             Text { text: settingsWin.monitorName !== "" ? ("Resolution · " + settingsWin.monitorName) : "Resolution"; color: Theme.textMuted; font.family: Theme.font; font.pixelSize: Theme.fontSize - 2; font.weight: Font.DemiBold }
@@ -894,7 +889,6 @@ PanelWindow {
                                 y: settingsWin.activeTab === "power" ? 0 : 10
                                 Behavior on y { NumberAnimation { duration: 240; easing.type: Easing.OutQuint } }
                             }
-                            Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                             spacing: 14
 
                         RowLayout {
@@ -1057,7 +1051,6 @@ PanelWindow {
                                 y: settingsWin.activeTab === "system" ? 0 : 10
                                 Behavior on y { NumberAnimation { duration: 240; easing.type: Easing.OutQuint } }
                             }
-                            Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                             spacing: 12
 
                         RowLayout {

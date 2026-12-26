@@ -7,7 +7,7 @@ import "../../commons"
 PanelWindow {
     id: popup
 
-    visible: ShellState.launcherOpen || cardContainer.opacity > 0
+    visible: ShellState.launcherOpen || cardContainer.height > 0
 
     anchors {
         top: true
@@ -78,9 +78,7 @@ PanelWindow {
             left: parent.left
             leftMargin: 8
         }
-        opacity: ShellState.launcherOpen ? 1.0 : 0.0
         Behavior on height { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
-        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
         Canvas {
             id: topEar

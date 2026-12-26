@@ -9,7 +9,7 @@ import "../../commons"
 PanelWindow {
     id: popup
 
-    visible: popup.hasBattery && (ShellState.batteryOpen || cardContainer.opacity > 0)
+    visible: popup.hasBattery && (ShellState.batteryOpen || cardContainer.height > 0)
 
     anchors {
         top: true
@@ -89,9 +89,7 @@ PanelWindow {
             ? Math.max(8, Math.min(parent.width - width - 8, popup.anchorX - width / 2))
             : Math.max(8, parent.width - width - Math.max(0, Config.sideMargin - popup.radius)))
         anchors.top: parent.top
-        opacity: ShellState.batteryOpen ? 1.0 : 0.0
         Behavior on height { NumberAnimation { duration: 340; easing.type: Easing.OutQuint } }
-        Behavior on opacity { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
 
         Canvas {
             id: leftEar

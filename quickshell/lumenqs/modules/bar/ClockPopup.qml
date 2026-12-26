@@ -8,7 +8,7 @@ import "../../commons"
 PanelWindow {
     id: popup
 
-    visible: ShellState.clockOpen || cardContainer.opacity > 0
+    visible: ShellState.clockOpen || cardContainer.height > 0
 
     anchors {
         top: true
@@ -115,9 +115,7 @@ PanelWindow {
             right: parent.right
             rightMargin: 8
         }
-        opacity: ShellState.clockOpen ? 1.0 : 0.0
         Behavior on height { NumberAnimation { duration: 340; easing.type: Easing.OutQuint } }
-        Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
         Canvas {
             id: leftEar

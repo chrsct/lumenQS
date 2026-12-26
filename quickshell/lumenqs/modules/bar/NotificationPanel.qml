@@ -8,7 +8,7 @@ import "../../commons"
 PanelWindow {
     id: popup
 
-    visible: ShellState.notifOpen || cardContainer.opacity > 0
+    visible: ShellState.notifOpen || cardContainer.width > 0
 
     anchors {
         top: true
@@ -119,7 +119,6 @@ PanelWindow {
                 y: popup.toastNotif !== null && !ShellState.notifOpen ? 0 : -14
                 Behavior on y { NumberAnimation { duration: 280; easing.type: Easing.OutQuint } }
             }
-            Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
             MouseArea {
                 anchors.fill: parent
@@ -192,9 +191,7 @@ PanelWindow {
             left: parent.left
             leftMargin: 8
         }
-        opacity: ShellState.notifOpen ? 1.0 : 0.0
         Behavior on width { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
-        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
         Canvas {
             id: rightEar

@@ -9,7 +9,7 @@ import "../../commons"
 PanelWindow {
     id: popup
 
-    visible: ShellState.wifiOpen || card.opacity > 0
+    visible: ShellState.wifiOpen || card.height > 0
 
     anchors {
         top: true
@@ -255,7 +255,6 @@ PanelWindow {
             bottom: parent.bottom
             right: parent.right
         }
-        opacity: popup.isShown ? 1.0 : 0.0
         topLeftRadius: popup.radius
         topRightRadius: 0
         bottomLeftRadius: 0
@@ -268,9 +267,6 @@ PanelWindow {
 
         Behavior on height {
             NumberAnimation { duration: 340; easing.type: Easing.OutQuint }
-        }
-        Behavior on opacity {
-            NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
         }
 
         ColumnLayout {

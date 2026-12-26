@@ -27,7 +27,7 @@ PanelWindow {
         hideTimer.restart()
     }
 
-    visible: osd.open || cardContainer.opacity > 0
+    visible: osd.open || cardContainer.height > 0
 
     anchors {
         bottom: true
@@ -93,9 +93,7 @@ PanelWindow {
             bottom: parent.bottom
             horizontalCenter: parent.horizontalCenter
         }
-        opacity: osd.open ? 1.0 : 0.0
         Behavior on height { NumberAnimation { duration: 260; easing.type: Easing.OutQuint } }
-        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
         Canvas {
             id: leftEar

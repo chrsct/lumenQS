@@ -8,7 +8,7 @@ import "../../commons"
 PanelWindow {
     id: popup
 
-    visible: ShellState.btOpen || card.opacity > 0
+    visible: ShellState.btOpen || card.height > 0
 
     anchors {
         top: true
@@ -102,7 +102,6 @@ PanelWindow {
                 bottom: parent.bottom
                 right: parent.right
             }
-            opacity: ShellState.btOpen ? 1.0 : 0.0
             topLeftRadius: popup.radius
             topRightRadius: 0
             bottomLeftRadius: 0
@@ -113,7 +112,6 @@ PanelWindow {
             Keys.onEscapePressed: ShellState.btOpen = false
 
             Behavior on height { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
-            Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
             MouseArea {
                 anchors.fill: parent

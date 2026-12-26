@@ -9,7 +9,7 @@ import "../../commons"
 PanelWindow {
     id: popup
 
-    visible: ShellState.mediaOpen || cardContainer.opacity > 0
+    visible: ShellState.mediaOpen || cardContainer.height > 0
 
     anchors {
         top: true
@@ -65,16 +65,14 @@ PanelWindow {
             ? Math.max(8, Math.min(parent.width - width - 8, popup.anchorX - width / 2))
             : Math.round((parent.width - width) / 2))
         anchors.top: parent.top
-        opacity: ShellState.mediaOpen ? 1.0 : 0.0
         Behavior on height { NumberAnimation { duration: 240; easing.type: Easing.OutQuint } }
-        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
         Canvas {
             id: leftEar
             width: popup.radius
             height: popup.radius
             anchors {
-                top: card.top
+                top: parent.top
                 right: card.left
                 rightMargin: -1
             }
@@ -100,7 +98,7 @@ PanelWindow {
             width: popup.radius
             height: popup.radius
             anchors {
-                top: card.top
+                top: parent.top
                 left: card.right
                 leftMargin: -1
             }
@@ -125,7 +123,7 @@ PanelWindow {
             width: 380
             height: 84
             anchors {
-                top: parent.top
+                bottom: parent.bottom
                 horizontalCenter: parent.horizontalCenter
             }
             topLeftRadius: 0
