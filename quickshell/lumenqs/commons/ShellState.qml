@@ -30,6 +30,7 @@ QtObject {
     property int fontSize: 13
     property bool wallpaperOpen: false
     property bool launcherOpen: false
+    property bool powerMenuOpen: false
     property bool locked: false
     property int lockTimeoutMin: 5
     property bool transparentBg: true

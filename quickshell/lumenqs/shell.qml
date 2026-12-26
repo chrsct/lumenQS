@@ -28,37 +28,52 @@ ShellRoot {
         id: osdPopup
     }
     LockScreen {}
+    PowerMenu {}
 
     IpcHandler {
         target: "lumenqs"
 
         function showVolume() {
+            if (ShellState.locked || ShellState.powerMenuOpen) return
             osdPopup.showVolume()
         }
 
         function showBrightness() {
+            if (ShellState.locked || ShellState.powerMenuOpen) return
             osdPopup.showBrightness()
         }
 
         function lock() {
+            ShellState.closeAllPopups()
+            ShellState.powerMenuOpen = false
             ShellState.locked = true
         }
 
+        function togglePower() {
+            if (ShellState.locked) return
+            ShellState.closeAllPopups()
+            ShellState.powerMenuOpen = !ShellState.powerMenuOpen
+        }
+
         function toggleLauncher() {
+            if (ShellState.locked || ShellState.powerMenuOpen) return
             ShellState.launcherOpen = !ShellState.launcherOpen
         }
 
         function toggleMenu() {
+            if (ShellState.locked || ShellState.powerMenuOpen) return
             ShellState.batteryOpen = false
             ShellState.perfOpen = false
             ShellState.clockOpen = !ShellState.clockOpen
         }
 
         function toggleSettings() {
+            if (ShellState.locked || ShellState.powerMenuOpen) return
             ShellState.settingsOpen = !ShellState.settingsOpen
         }
 
         function toggleWallpaper() {
+            if (ShellState.locked || ShellState.powerMenuOpen) return
             ShellState.wallpaperOpen = !ShellState.wallpaperOpen
         }
     }

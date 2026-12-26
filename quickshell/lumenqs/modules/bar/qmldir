@@ -11,3 +11,4 @@ WallpaperPopup 1.0 WallpaperPopup.qml
 AppLauncher 1.0 AppLauncher.qml
 OsdPopup 1.0 OsdPopup.qml
 LockScreen 1.0 LockScreen.qml
+PowerMenu 1.0 PowerMenu.qml
