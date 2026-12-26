@@ -16,13 +16,16 @@ if command -v pacman >/dev/null 2>&1; then
   sudo systemctl enable --now bluetooth.service 2>/dev/null || true
   if command -v yay >/dev/null 2>&1; then
     yay -S --needed --noconfirm quickshell-git
+    yay -S --needed --noconfirm otf-geist ttf-space-grotesk || true
     command -v wal >/dev/null 2>&1 || yay -S --needed --noconfirm pywal-git || true
   elif command -v paru >/dev/null 2>&1; then
     paru -S --needed --noconfirm quickshell-git
+    paru -S --needed --noconfirm otf-geist ttf-space-grotesk || true
     command -v wal >/dev/null 2>&1 || paru -S --needed --noconfirm pywal-git || true
   else
-    echo "Note: Install quickshell-git and pywal-git via yay/paru."
+    echo "Note: Install quickshell-git, pywal-git, otf-geist, and ttf-space-grotesk via yay/paru."
   fi
+  fc-cache -f 2>/dev/null || true
 elif command -v dnf >/dev/null 2>&1; then
   echo "==> Fedora-based system detected (dnf)"
   sudo dnf install -y \
