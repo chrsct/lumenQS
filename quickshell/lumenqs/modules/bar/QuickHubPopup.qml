@@ -25,6 +25,7 @@ PanelWindow {
     implicitWidth: 220
     implicitHeight: 90
     color: "transparent"
+    mask: Region { item: card }
 
     WlrLayershell.namespace: "lumenqs-quickhub"
     WlrLayershell.layer: WlrLayer.Overlay
