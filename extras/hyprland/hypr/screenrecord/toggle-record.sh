@@ -14,7 +14,7 @@ if [ -f "$LOCK_FILE" ]; then
     rm "$LOCK_FILE"
     sync
     
-    hyprctl notify 5 3000 "rgb(40a02b)" "Recording Stopped: Video saved!"
+    notify-send -a "Screen Record" "Recording Stopped" "Video saved to Videos/records"
     exit 0
 fi
 
@@ -45,4 +45,4 @@ fi
 
 $REC_CMD > "$LOG_FILE" 2>&1 &
 
-hyprctl notify 1 3000 "rgb(1e66f5)" "Recording Started [$GPU_TYPE]"
+notify-send -a "Screen Record" "Recording Started" "Encoder: $GPU_TYPE"

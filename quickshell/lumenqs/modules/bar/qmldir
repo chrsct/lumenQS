@@ -1,0 +1,13 @@
+Bar 1.0 Bar.qml
+ScreenFrame 1.0 ScreenFrame.qml
+MediaPopup 1.0 MediaPopup.qml
+BatteryPopup 1.0 BatteryPopup.qml
+PerfPopup 1.0 PerfPopup.qml
+QuickHubPopup 1.0 QuickHubPopup.qml
+ClockPopup 1.0 ClockPopup.qml
+NotificationPanel 1.0 NotificationPanel.qml
+SpecialIndicator 1.0 SpecialIndicator.qml
+WallpaperPopup 1.0 WallpaperPopup.qml
+AppLauncher 1.0 AppLauncher.qml
+OsdPopup 1.0 OsdPopup.qml
+LockScreen 1.0 LockScreen.qml

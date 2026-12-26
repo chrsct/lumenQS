@@ -16,9 +16,9 @@ FULL_PATH="$SCREENSHOT_DIR/$FILENAME"
 
 if grim -g "$(slurp)" "$FULL_PATH"; then
     wl-copy < "$FULL_PATH"
-    hyprctl notify 5 3000 "rgb(40a02b)" "Screenshot saved & copied to clipboard!"
+    notify-send -a "Screenshot" "Screenshot Saved" "Copied to clipboard ($FILENAME)"
 else
-    hyprctl notify 0 2000 "rgb(df8e1d)" "Screenshot cancelled"
+    notify-send -a "Screenshot" "Screenshot Cancelled" "No region selected"
 fi
 
 rm "$LOCK_FILE"
