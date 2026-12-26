@@ -27,7 +27,7 @@ PanelWindow {
         hideTimer.restart()
     }
 
-    visible: osd.open || cardContainer.height > 0
+    visible: !ShellState.settingsOpen && (osd.open || cardContainer.height > 0)
 
     anchors {
         bottom: true
