@@ -52,7 +52,7 @@ A Hyprland shell built with [Quickshell](https://quickshell.outfoxxed.me/), feat
 
 | Package | Used for |
 | :--- | :--- |
-| `quickshell` | Core shell framework |
+| `quickshell-git` | Core shell framework (AUR) |
 | `awww` | Animated wallpaper backend |
 | `hyprsunset` | Eye care / night light |
 | `cava` | Live audio visualizer in top bar |
