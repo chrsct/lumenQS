@@ -96,7 +96,7 @@ PanelWindow {
 
         Rectangle {
             id: card
-            width: 310
+            width: ShellState.btOpen ? 310 : 0
             height: ShellState.btOpen ? 420 : 0
             anchors {
                 bottom: parent.bottom
@@ -111,7 +111,8 @@ PanelWindow {
             focus: ShellState.btOpen
             Keys.onEscapePressed: ShellState.btOpen = false
 
-            Behavior on height { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
+            Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutQuint } }
+            Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.OutQuint } }
 
             MouseArea {
                 anchors.fill: parent

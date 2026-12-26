@@ -69,7 +69,7 @@ PanelWindow {
 
     Item {
         id: cardContainer
-        width: card.width + popup.radius
+        width: ShellState.launcherOpen ? (card.width + popup.radius) : 0
         height: ShellState.launcherOpen ? (card.height + popup.radius) : 0
         clip: true
         anchors {
@@ -78,7 +78,8 @@ PanelWindow {
             left: parent.left
             leftMargin: 8
         }
-        Behavior on height { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
+        Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutQuint } }
+        Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.OutQuint } }
 
         Canvas {
             id: topEar

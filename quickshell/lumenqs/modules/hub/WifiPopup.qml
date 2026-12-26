@@ -249,7 +249,7 @@ PanelWindow {
 
     Rectangle {
         id: card
-        width: 300
+        width: popup.isShown ? 300 : 0
         height: popup.isShown ? 490 : 0
         anchors {
             bottom: parent.bottom
@@ -265,8 +265,11 @@ PanelWindow {
         focus: ShellState.wifiOpen
         Keys.onEscapePressed: ShellState.wifiOpen = false
 
+        Behavior on width {
+            NumberAnimation { duration: 320; easing.type: Easing.OutQuint }
+        }
         Behavior on height {
-            NumberAnimation { duration: 340; easing.type: Easing.OutQuint }
+            NumberAnimation { duration: 320; easing.type: Easing.OutQuint }
         }
 
         ColumnLayout {
