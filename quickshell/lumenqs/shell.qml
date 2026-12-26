@@ -35,12 +35,12 @@ ShellRoot {
         target: "lumenqs"
 
         function showVolume() {
-            if (ShellState.locked || ShellState.powerMenuOpen || ShellState.settingsOpen) return
+            if (ShellState.locked || ShellState.powerMenuOpen) return
             osdPopup.showVolume()
         }
 
         function showBrightness() {
-            if (ShellState.locked || ShellState.powerMenuOpen || ShellState.settingsOpen) return
+            if (ShellState.locked || ShellState.powerMenuOpen) return
             osdPopup.showBrightness()
         }
 

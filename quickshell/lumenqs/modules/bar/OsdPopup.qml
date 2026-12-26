@@ -27,7 +27,7 @@ PanelWindow {
         hideTimer.restart()
     }
 
-    visible: !ShellState.settingsOpen && (osd.open || cardContainer.height > 0)
+    visible: osd.open || cardContainer.height > 0
 
     anchors {
         bottom: true
@@ -36,7 +36,7 @@ PanelWindow {
     }
 
     margins {
-        bottom: 8
+        bottom: ShellState.settingsOpen ? 338 : 8
     }
 
     implicitHeight: 90
