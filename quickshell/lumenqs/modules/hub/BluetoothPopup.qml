@@ -197,29 +197,6 @@ PanelWindow {
                             }
                         }
                     }
-
-                    Rectangle {
-                        width: 26
-                        height: 26
-                        radius: 13
-                        color: closeBtMouse.containsMouse ? Theme.surfaceHigh : Theme.surface
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "󰅀"
-                            color: Theme.textPrimary
-                            font.family: Theme.iconFont
-                            font.pixelSize: Theme.fontSize
-                        }
-
-                        MouseArea {
-                            id: closeBtMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: ShellState.btOpen = false
-                        }
-                    }
                 }
 
                 Item {
