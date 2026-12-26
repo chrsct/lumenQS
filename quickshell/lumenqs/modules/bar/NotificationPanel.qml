@@ -26,7 +26,7 @@ PanelWindow {
     WlrLayershell.namespace: "lumenqs-notifications"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.exclusiveZone: -1
-    WlrLayershell.keyboardFocus: ShellState.notifOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: ShellState.notifOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     Shortcut { sequence: "Escape"; enabled: ShellState.notifOpen; onActivated: ShellState.notifOpen = false }
 
     readonly property real radius: (Config.cornerRadius !== undefined ? Config.cornerRadius : 18)

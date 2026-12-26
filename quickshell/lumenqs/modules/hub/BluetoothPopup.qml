@@ -22,7 +22,7 @@ PanelWindow {
     WlrLayershell.namespace: "lumenqs-bluetooth"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.exclusiveZone: -1
-    WlrLayershell.keyboardFocus: ShellState.btOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: ShellState.btOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     Shortcut { sequence: "Escape"; enabled: ShellState.btOpen; onActivated: ShellState.btOpen = false }
 
     readonly property real radius: (Config.cornerRadius !== undefined ? Config.cornerRadius : 18)

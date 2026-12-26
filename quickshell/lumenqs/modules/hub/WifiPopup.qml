@@ -25,7 +25,7 @@ PanelWindow {
     WlrLayershell.namespace: "lumenqs-wifi"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.exclusiveZone: -1
-    WlrLayershell.keyboardFocus: ShellState.wifiOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: ShellState.wifiOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     Shortcut { sequence: "Escape"; enabled: ShellState.wifiOpen; onActivated: ShellState.wifiOpen = false }
 
     property var wifiDevice: {

@@ -21,7 +21,7 @@ PanelWindow {
     WlrLayershell.namespace: "lumenqs-launcher"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.exclusiveZone: -1
-    WlrLayershell.keyboardFocus: ShellState.launcherOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: ShellState.launcherOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     Shortcut { sequence: "Escape"; enabled: ShellState.launcherOpen; onActivated: ShellState.launcherOpen = false }
 
     readonly property real radius: (Config.cornerRadius !== undefined ? Config.cornerRadius : 18)

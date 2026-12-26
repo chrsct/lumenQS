@@ -1,6 +1,7 @@
 //@ pragma UseQApplication
 import Quickshell 0.1
 import Quickshell.Io
+import Quickshell.Hyprland
 import Quickshell.Services.UPower
 import QtQuick
 import "./commons"
@@ -99,6 +100,13 @@ ShellRoot {
     Component.onCompleted: {
         if (SettingsPersistence.loaded) {
             applyPersistedSettings()
+        }
+    }
+
+    Connections {
+        target: Hyprland
+        function onFocusedWorkspaceChanged() {
+            ShellState.closeAllPopups()
         }
     }
 
