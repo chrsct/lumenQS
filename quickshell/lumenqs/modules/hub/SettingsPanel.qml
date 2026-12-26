@@ -466,6 +466,8 @@ PanelWindow {
                                 Repeater {
                                     model: [
                                         { id: "Inter", label: "Inter" },
+                                        { id: "Geist", label: "Geist" },
+                                        { id: "Space Grotesk", label: "Grotesk" },
                                         { id: "JetBrainsMono Nerd Font", label: "Mono" },
                                         { id: "Noto Sans", label: "Noto" }
                                     ]

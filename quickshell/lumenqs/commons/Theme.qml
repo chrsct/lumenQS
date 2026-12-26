@@ -174,13 +174,13 @@ QtObject {
     readonly property real surfaceAlpha: 0.60
     readonly property real surfaceHighAlpha: 0.78
     readonly property real controlAlpha: 0.86
-    readonly property real baseFrameAlpha: ShellState.transparentBg ? 0.72 : 1.0
-    readonly property real activeFrameAlpha: ShellState.transparentBg ? baseFrameAlpha : 1.0
-    readonly property real activeSurfaceAlpha: ShellState.transparentBg ? baseFrameAlpha : 1.0
-    readonly property real activeSurfaceHighAlpha: ShellState.transparentBg ? baseFrameAlpha : 1.0
-    readonly property real activeControlAlpha: ShellState.transparentBg ? baseFrameAlpha : 1.0
-    readonly property real popupAlpha: ShellState.transparentBg ? 0.90 : 1.0
-    readonly property real popupPillAlpha: ShellState.transparentBg ? 0.80 : 1.0
+    readonly property real baseFrameAlpha: 0.72
+    readonly property real activeFrameAlpha: 0.72
+    readonly property real activeSurfaceAlpha: 0.72
+    readonly property real activeSurfaceHighAlpha: 0.72
+    readonly property real activeControlAlpha: 0.72
+    readonly property real popupAlpha: 0.90
+    readonly property real popupPillAlpha: 0.80
 
     readonly property color frameTranslucent: withAlpha(frameBg, activeFrameAlpha)
     readonly property color surfaceTranslucent: withAlpha(surface, activeSurfaceAlpha)

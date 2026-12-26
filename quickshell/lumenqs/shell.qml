@@ -131,7 +131,6 @@ ShellRoot {
         ShellState.customBg = SettingsPersistence.get("customBg", "#12121A")
         ShellState.fontFamily = SettingsPersistence.get("fontFamily", "Inter")
         ShellState.fontSize = SettingsPersistence.get("fontSize", 13)
-        ShellState.transparentBg = SettingsPersistence.get("transparentBg", true)
         ShellState.powerProfile = SettingsPersistence.get("powerProfile", "balanced")
         ShellState.caffeineOn = SettingsPersistence.get("caffeineOn", false)
         ShellState.idleLockEnabled = SettingsPersistence.get("idleLockEnabled", true)
