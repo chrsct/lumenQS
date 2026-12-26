@@ -19,6 +19,9 @@ QtObject {
     property color wallAccent: "#89B4FA"
     property color wallTextPrimary: "#CDD6F4"
     property color wallTextMuted: "#A6ADC8"
+    property color wallLightFrameBg: "#ECE8E4"
+    property color wallLightSurface: "#E0DAD4"
+    property color wallLightSurfaceHigh: "#D2C9C1"
 
     readonly property color obsFrameBg: "#0B0D12"
     readonly property color obsSurface: "#161A23"
@@ -83,14 +86,14 @@ QtObject {
         if (ShellState.themeMode === "tokyonight") return tokyoAccent
         return wallAccent
     }
-    readonly property color lightFrameBg: "#EFF1F5"
-    readonly property color lightSurface: "#E6E9EF"
-    readonly property color lightSurfaceHigh: "#CCD0DA"
-    readonly property color lightTextPrimary: "#4C4F69"
-    readonly property color lightTextMuted: "#6C6F85"
+    readonly property color lightFrameBg: "#DCE0E8"
+    readonly property color lightSurface: "#CFD5E0"
+    readonly property color lightSurfaceHigh: "#BCC4D2"
+    readonly property color lightTextPrimary: "#1E293B"
+    readonly property color lightTextMuted: "#475569"
 
     readonly property color rawFrameBg: {
-        if (ShellState.lightMode) return lightFrameBg
+        if (ShellState.lightMode) return ShellState.themeMode === "auto" ? wallLightFrameBg : Qt.tint(lightFrameBg, Qt.rgba(accent.r, accent.g, accent.b, 0.16))
         if (ShellState.themeMode === "custom") return ShellState.customBg
         if (ShellState.themeMode === "obsidian") return obsFrameBg
         if (ShellState.themeMode === "colorblind") return cbFrameBg
@@ -100,7 +103,7 @@ QtObject {
         return wallFrameBg
     }
     readonly property color rawSurface: {
-        if (ShellState.lightMode) return lightSurface
+        if (ShellState.lightMode) return ShellState.themeMode === "auto" ? wallLightSurface : Qt.tint(lightSurface, Qt.rgba(accent.r, accent.g, accent.b, 0.22))
         if (ShellState.themeMode === "custom") return Qt.lighter(ShellState.customBg, 1.35)
         if (ShellState.themeMode === "obsidian") return obsSurface
         if (ShellState.themeMode === "colorblind") return cbSurface
@@ -110,7 +113,7 @@ QtObject {
         return wallSurface
     }
     readonly property color rawSurfaceHigh: {
-        if (ShellState.lightMode) return lightSurfaceHigh
+        if (ShellState.lightMode) return ShellState.themeMode === "auto" ? wallLightSurfaceHigh : Qt.tint(lightSurfaceHigh, Qt.rgba(accent.r, accent.g, accent.b, 0.28))
         if (ShellState.themeMode === "custom") return Qt.lighter(ShellState.customBg, 1.75)
         if (ShellState.themeMode === "obsidian") return obsSurfaceHigh
         if (ShellState.themeMode === "colorblind") return cbSurfaceHigh
@@ -195,6 +198,9 @@ QtObject {
         theme.wallAccent = (prim && colorLuma(prim) >= 0.22) ? prim : "#89B4FA"
         theme.wallTextPrimary = (onSurf && colorLuma(onSurf) >= 0.65) ? onSurf : "#CDD6F4"
         theme.wallTextMuted = (onSurfVar && colorLuma(onSurfVar) >= 0.35) ? onSurfVar : "#A6ADC8"
+        if (data.light_background) theme.wallLightFrameBg = data.light_background
+        if (data.light_surface) theme.wallLightSurface = data.light_surface
+        if (data.light_surface_high) theme.wallLightSurfaceHigh = data.light_surface_high
     }
 
     property FileView colorsFile: FileView {
