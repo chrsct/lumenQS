@@ -413,26 +413,36 @@ PanelWindow {
                                 Layout.fillWidth: true
                                 Text { text: "Custom Accent"; color: Theme.textMuted; font.family: Theme.font; font.pixelSize: Theme.fontSize - 2 }
                                 Item { Layout.fillWidth: true }
-                                Row {
-                                    spacing: 8
-                                    Repeater {
-                                        model: ["#F43F5E", "#F97316", "#EAB308", "#22C55E", "#06B6D4", "#8B5CF6", "#EC4899"]
-                                        Rectangle {
-                                            required property string modelData
-                                            width: 22; height: 22; radius: 11
-                                            color: modelData
-                                            border.width: ShellState.customAccent === modelData ? 2 : 0
-                                            border.color: Theme.textPrimary
-                                            MouseArea {
-                                                anchors.fill: parent
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked: {
-                                                    ShellState.customAccent = modelData
-                                                    SettingsPersistence.set("customAccent", modelData)
-                                                }
-                                            }
-                                        }
+                                Text { text: ShellState.customAccent.toUpperCase(); color: Theme.accent; font.family: Theme.iconFont; font.pixelSize: Theme.fontSize - 2 }
+                            }
+
+                            Rectangle {
+                                id: hueBar
+                                Layout.fillWidth: true
+                                height: 18
+                                radius: 9
+                                gradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0.00; color: "#FF3B30" }
+                                    GradientStop { position: 0.17; color: "#FFCC00" }
+                                    GradientStop { position: 0.33; color: "#34C759" }
+                                    GradientStop { position: 0.50; color: "#00C7BE" }
+                                    GradientStop { position: 0.67; color: "#007AFF" }
+                                    GradientStop { position: 0.83; color: "#AF52DE" }
+                                    GradientStop { position: 1.00; color: "#FF2D55" }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    function pickHue(mx) {
+                                        var h = Math.max(0, Math.min(1, mx / width))
+                                        var c = Qt.hsla(h, 0.82, 0.56, 1.0).toString()
+                                        ShellState.customAccent = c
+                                        SettingsPersistence.set("customAccent", c)
                                     }
+                                    onClicked: function(mouse) { pickHue(mouse.x) }
+                                    onPositionChanged: function(mouse) { if (pressed) pickHue(mouse.x) }
                                 }
                             }
 
