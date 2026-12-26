@@ -36,7 +36,6 @@ QtObject {
     property int lockTimeoutMin: 5
     property bool autoSuspendEnabled: false
     property int suspendTimeoutMin: 15
-    property bool transparentBg: true
     property string powerProfile: "balanced"
     property bool settingsFromHub: false
 
