@@ -9,17 +9,19 @@ echo "==> Detecting system..."
 if command -v pacman >/dev/null 2>&1; then
   echo "==> Arch-based system detected (pacman)"
   sudo pacman -S --needed \
-    quickshell awww hyprsunset cava networkmanager bluez bluez-utils brightnessctl \
+    awww hyprsunset cava networkmanager bluez bluez-utils brightnessctl \
     wireplumber power-profiles-daemon jq libnotify \
     zsh-autosuggestions ttf-jetbrains-mono-nerd inter-font noto-fonts
   sudo systemctl enable --now NetworkManager.service 2>/dev/null || true
   sudo systemctl enable --now bluetooth.service 2>/dev/null || true
   if command -v yay >/dev/null 2>&1; then
+    yay -S --needed --noconfirm quickshell-git
     yay -S --needed --noconfirm python-pywal || yay -S --needed --noconfirm pywal-git || true
   elif command -v paru >/dev/null 2>&1; then
+    paru -S --needed --noconfirm quickshell-git
     paru -S --needed --noconfirm python-pywal || paru -S --needed --noconfirm pywal-git || true
   else
-    sudo pacman -S --needed python-pywal || echo "Note: Install pywal-git via yay/paru for auto wallpaper colors."
+    echo "Note: Install quickshell-git and pywal-git via yay/paru."
   fi
 elif command -v dnf >/dev/null 2>&1; then
   echo "==> Fedora-based system detected (dnf)"
