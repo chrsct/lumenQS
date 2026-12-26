@@ -194,7 +194,7 @@ PanelWindow {
                         ctx.reset()
                         var w = width
                         var h = height
-                        var fillY = h - Math.max(0, Math.min(h, h * lvl))
+                        var fillY = h - Math.max(0, Math.min(h * 0.82, h * 0.82 * lvl))
 
                         ctx.save()
                         ctx.globalAlpha = 0.20
