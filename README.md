@@ -1,6 +1,6 @@
 # LumenQS
 
-A Hyprland shell built with [Quickshell](https://quickshell.outfoxxed.me/), featuring a wraparound screen frame and connected morphing drawers.
+A Hyprland shell built with [Quickshell](https://quickshell.outfoxxed.me/), featuring a wraparound screen frame and connected morphing panels.
 
 ## Screenshots
 
