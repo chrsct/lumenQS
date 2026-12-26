@@ -11,7 +11,7 @@ QtObject {
     readonly property int fontSize: ShellState.fontSize
     readonly property int barHeight: 40
     readonly property int pillHeight: 30
-    readonly property bool isObsidian: ShellState.themeMode === "obsidian"
+    readonly property bool isZen: ShellState.themeMode === "zen"
 
     property color wallFrameBg: "#11111B"
     property color wallSurface: "#1E1E2E"
@@ -23,19 +23,19 @@ QtObject {
     property color wallLightSurface: "#E0DAD4"
     property color wallLightSurfaceHigh: "#D2C9C1"
 
-    readonly property color obsFrameBg: "#0B0D12"
-    readonly property color obsSurface: "#161A23"
-    readonly property color obsSurfaceHigh: "#232938"
-    readonly property color obsAccent: "#7DD3FC"
-    readonly property color obsTextPrimary: "#F1F5F9"
-    readonly property color obsTextMuted: "#94A3B8"
+    readonly property color zenFrameBg: "#171916"
+    readonly property color zenSurface: "#222520"
+    readonly property color zenSurfaceHigh: "#2F332C"
+    readonly property color zenAccent: "#9DB88F"
+    readonly property color zenTextPrimary: "#E8EAE5"
+    readonly property color zenTextMuted: "#9BA396"
 
-    readonly property color cbFrameBg: "#0F172A"
-    readonly property color cbSurface: "#1E293B"
-    readonly property color cbSurfaceHigh: "#334155"
-    readonly property color cbAccent: "#38BDF8"
-    readonly property color cbTextPrimary: "#F8FAFC"
-    readonly property color cbTextMuted: "#CBD5E1"
+    readonly property color cbFrameBg: "#0A0E17"
+    readonly property color cbSurface: "#161E2E"
+    readonly property color cbSurfaceHigh: "#243047"
+    readonly property color cbAccent: "#E69F00"
+    readonly property color cbTextPrimary: "#FFFFFF"
+    readonly property color cbTextMuted: "#D1D9E6"
 
     readonly property color monoFrameBg: "#111111"
     readonly property color monoSurface: "#1F1F1F"
@@ -71,17 +71,17 @@ QtObject {
     property color accent: {
         if (ShellState.lightMode) {
             if (ShellState.themeMode === "custom") return Qt.darker(ShellState.customAccent, 1.15)
-            if (ShellState.themeMode === "obsidian") return "#1E293B"
-            if (ShellState.themeMode === "monochrome") return "#111111"
+            if (ShellState.themeMode === "zen") return "#4A6B4E"
+            if (ShellState.themeMode === "mono" || ShellState.themeMode === "monochrome") return "#111111"
             if (ShellState.themeMode === "nord") return "#4C6E91"
-            if (ShellState.themeMode === "colorblind") return "#005A9E"
+            if (ShellState.themeMode === "colorblind") return "#0072B2"
             if (ShellState.themeMode === "tokyonight") return "#34548A"
             return Qt.darker(wallAccent, 1.35)
         }
         if (ShellState.themeMode === "custom") return ShellState.customAccent
-        if (ShellState.themeMode === "obsidian") return obsAccent
+        if (ShellState.themeMode === "zen") return zenAccent
         if (ShellState.themeMode === "colorblind") return cbAccent
-        if (ShellState.themeMode === "monochrome") return monoAccent
+        if (ShellState.themeMode === "mono" || ShellState.themeMode === "monochrome") return monoAccent
         if (ShellState.themeMode === "nord") return nordAccent
         if (ShellState.themeMode === "tokyonight") return tokyoAccent
         return wallAccent
@@ -93,50 +93,78 @@ QtObject {
     readonly property color lightTextMuted: "#475569"
 
     readonly property color rawFrameBg: {
-        if (ShellState.lightMode) return ShellState.themeMode === "auto" ? wallLightFrameBg : Qt.tint(lightFrameBg, Qt.rgba(accent.r, accent.g, accent.b, 0.16))
+        if (ShellState.lightMode) {
+            if (ShellState.themeMode === "auto") return wallLightFrameBg
+            if (ShellState.themeMode === "zen") return "#EFECE6"
+            if (ShellState.themeMode === "mono" || ShellState.themeMode === "monochrome") return "#ECECEC"
+            if (ShellState.themeMode === "colorblind") return "#F8FAFC"
+            return Qt.tint(lightFrameBg, Qt.rgba(accent.r, accent.g, accent.b, 0.16))
+        }
         if (ShellState.themeMode === "custom") return ShellState.customBg
-        if (ShellState.themeMode === "obsidian") return obsFrameBg
+        if (ShellState.themeMode === "zen") return zenFrameBg
         if (ShellState.themeMode === "colorblind") return cbFrameBg
-        if (ShellState.themeMode === "monochrome") return monoFrameBg
+        if (ShellState.themeMode === "mono" || ShellState.themeMode === "monochrome") return monoFrameBg
         if (ShellState.themeMode === "nord") return nordFrameBg
         if (ShellState.themeMode === "tokyonight") return tokyoFrameBg
         return wallFrameBg
     }
     readonly property color rawSurface: {
-        if (ShellState.lightMode) return ShellState.themeMode === "auto" ? wallLightSurface : Qt.tint(lightSurface, Qt.rgba(accent.r, accent.g, accent.b, 0.22))
+        if (ShellState.lightMode) {
+            if (ShellState.themeMode === "auto") return wallLightSurface
+            if (ShellState.themeMode === "zen") return "#E3DFD7"
+            if (ShellState.themeMode === "mono" || ShellState.themeMode === "monochrome") return "#DFDFDF"
+            if (ShellState.themeMode === "colorblind") return "#E8EEF5"
+            return Qt.tint(lightSurface, Qt.rgba(accent.r, accent.g, accent.b, 0.22))
+        }
         if (ShellState.themeMode === "custom") return Qt.lighter(ShellState.customBg, 1.35)
-        if (ShellState.themeMode === "obsidian") return obsSurface
+        if (ShellState.themeMode === "zen") return zenSurface
         if (ShellState.themeMode === "colorblind") return cbSurface
-        if (ShellState.themeMode === "monochrome") return monoSurface
+        if (ShellState.themeMode === "mono" || ShellState.themeMode === "monochrome") return monoSurface
         if (ShellState.themeMode === "nord") return nordSurface
         if (ShellState.themeMode === "tokyonight") return tokyoSurface
         return wallSurface
     }
     readonly property color rawSurfaceHigh: {
-        if (ShellState.lightMode) return ShellState.themeMode === "auto" ? wallLightSurfaceHigh : Qt.tint(lightSurfaceHigh, Qt.rgba(accent.r, accent.g, accent.b, 0.28))
+        if (ShellState.lightMode) {
+            if (ShellState.themeMode === "auto") return wallLightSurfaceHigh
+            if (ShellState.themeMode === "zen") return "#D4CFC5"
+            if (ShellState.themeMode === "mono" || ShellState.themeMode === "monochrome") return "#CFCFCF"
+            if (ShellState.themeMode === "colorblind") return "#D4DFEC"
+            return Qt.tint(lightSurfaceHigh, Qt.rgba(accent.r, accent.g, accent.b, 0.28))
+        }
         if (ShellState.themeMode === "custom") return Qt.lighter(ShellState.customBg, 1.75)
-        if (ShellState.themeMode === "obsidian") return obsSurfaceHigh
+        if (ShellState.themeMode === "zen") return zenSurfaceHigh
         if (ShellState.themeMode === "colorblind") return cbSurfaceHigh
-        if (ShellState.themeMode === "monochrome") return monoSurfaceHigh
+        if (ShellState.themeMode === "mono" || ShellState.themeMode === "monochrome") return monoSurfaceHigh
         if (ShellState.themeMode === "nord") return nordSurfaceHigh
         if (ShellState.themeMode === "tokyonight") return tokyoSurfaceHigh
         return wallSurfaceHigh
     }
 
     property color textPrimary: {
-        if (ShellState.lightMode) return lightTextPrimary
-        if (ShellState.themeMode === "obsidian") return obsTextPrimary
+        if (ShellState.lightMode) {
+            if (ShellState.themeMode === "zen") return "#232822"
+            if (ShellState.themeMode === "mono" || ShellState.themeMode === "monochrome") return "#0A0A0A"
+            if (ShellState.themeMode === "colorblind") return "#0A0E17"
+            return lightTextPrimary
+        }
+        if (ShellState.themeMode === "zen") return zenTextPrimary
         if (ShellState.themeMode === "colorblind") return cbTextPrimary
-        if (ShellState.themeMode === "monochrome") return monoTextPrimary
+        if (ShellState.themeMode === "mono" || ShellState.themeMode === "monochrome") return monoTextPrimary
         if (ShellState.themeMode === "nord") return nordTextPrimary
         if (ShellState.themeMode === "tokyonight") return tokyoTextPrimary
         return wallTextPrimary
     }
     property color textMuted: {
-        if (ShellState.lightMode) return lightTextMuted
-        if (ShellState.themeMode === "obsidian") return obsTextMuted
+        if (ShellState.lightMode) {
+            if (ShellState.themeMode === "zen") return "#5A6257"
+            if (ShellState.themeMode === "mono" || ShellState.themeMode === "monochrome") return "#4A4A4A"
+            if (ShellState.themeMode === "colorblind") return "#243047"
+            return lightTextMuted
+        }
+        if (ShellState.themeMode === "zen") return zenTextMuted
         if (ShellState.themeMode === "colorblind") return cbTextMuted
-        if (ShellState.themeMode === "monochrome") return monoTextMuted
+        if (ShellState.themeMode === "mono" || ShellState.themeMode === "monochrome") return monoTextMuted
         if (ShellState.themeMode === "nord") return nordTextMuted
         if (ShellState.themeMode === "tokyonight") return tokyoTextMuted
         return wallTextMuted

@@ -45,6 +45,20 @@ PanelWindow {
     property var supportedRates: ["60"]
     property int vrrMode: 1
     property bool tearingOn: true
+    property string shellVersion: "1.2.0"
+
+    FileView {
+        id: versionFile
+        path: Quickshell.env("HOME") + "/.config/quickshell/lumenqs/version.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                var data = JSON.parse(text())
+                if (data.version) settingsWin.shellVersion = String(data.version)
+            } catch (e) {}
+        }
+    }
 
     function notifyChange(msg) {
         Quickshell.execDetached(["notify-send", "-r", "9999", "-a", "LumenQS Settings", "Settings Updated", msg])
@@ -104,10 +118,10 @@ PanelWindow {
 
     readonly property var themeSwatches: [
         { id: "auto", label: "Auto", color: Theme.wallAccent },
-        { id: "obsidian", label: "Obsidian", color: "#7DD3FC" },
+        { id: "zen", label: "Zen", color: "#9DB88F" },
         { id: "nord", label: "Nord", color: "#88C0D0" },
         { id: "mono", label: "Mono", color: "#F5F5F5" },
-        { id: "colorblind", label: "Contrast", color: "#38BDF8" }
+        { id: "colorblind", label: "Contrast", color: "#E69F00" }
     ]
 
     MouseArea {
@@ -1285,7 +1299,7 @@ PanelWindow {
                             Layout.fillWidth: true
                             Text { text: "Shell"; color: Theme.textMuted; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                             Item { Layout.fillWidth: true }
-                            Text { text: "LumenQS v1.2.0"; color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.fontSize; font.weight: Font.DemiBold }
+                            Text { text: "LumenQS v" + settingsWin.shellVersion; color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.fontSize; font.weight: Font.DemiBold }
                         }
 
                         RowLayout {

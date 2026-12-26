@@ -41,7 +41,7 @@ PanelWindow {
 
     readonly property var themeSwatches: [
         { id: "auto", label: "Auto", color: Theme.wallAccent },
-        { id: "obsidian", label: "Obsidian", color: "#E2E8F0" },
+        { id: "zen", label: "Zen", color: "#9DB88F" },
         { id: "nord", label: "Nord", color: "#88C0D0" },
         { id: "mono", label: "Mono", color: "#FFFFFF" },
         { id: "colorblind", label: "Contrast", color: "#0078D7" }
