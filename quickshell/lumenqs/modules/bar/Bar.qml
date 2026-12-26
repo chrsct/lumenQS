@@ -63,6 +63,7 @@ PanelWindow {
         id: cavaSwitchTimer
         interval: 1500
         repeat: false
+        running: root.activePlayer !== null && root.activePlayer.isPlaying && !root.showCava
         onTriggered: {
             if (root.activePlayer && root.activePlayer.isPlaying) {
                 root.showCava = true
@@ -260,7 +261,8 @@ PanelWindow {
 
                         Text {
                             id: leftLabel
-                            y: (root.showCava && root.activePlayer && root.activePlayer.isPlaying) ? -24 : (parent.height - height) / 2
+                            y: (root.showCava && root.activePlayer && root.activePlayer.isPlaying) ? -30 : (parent.height - height) / 2
+                            opacity: (root.showCava && root.activePlayer && root.activePlayer.isPlaying) ? 0.0 : 1.0
                             width: parent.width
                             elide: Text.ElideRight
                             color: ShellState.mediaOpen ? Theme.accent : (root.activePlayer ? Theme.textPrimary : Theme.textMuted)
@@ -272,16 +274,23 @@ PanelWindow {
                             Behavior on y {
                                 NumberAnimation { duration: 280; easing.type: Easing.OutQuint }
                             }
+                            Behavior on opacity {
+                                NumberAnimation { duration: 160 }
+                            }
                         }
 
                         Row {
                             id: barCavaRow
-                            y: (root.showCava && root.activePlayer && root.activePlayer.isPlaying) ? (parent.height - height) / 2 : 24
+                            y: (root.showCava && root.activePlayer && root.activePlayer.isPlaying) ? (parent.height - height) / 2 : parent.height + 10
+                            opacity: (root.showCava && root.activePlayer && root.activePlayer.isPlaying) ? 1.0 : 0.0
                             anchors.horizontalCenter: parent.horizontalCenter
                             spacing: 2
 
                             Behavior on y {
                                 NumberAnimation { duration: 280; easing.type: Easing.OutQuint }
+                            }
+                            Behavior on opacity {
+                                NumberAnimation { duration: 160 }
                             }
 
                             Repeater {
