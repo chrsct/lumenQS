@@ -61,9 +61,9 @@ PanelWindow {
         width: card.width + popup.radius * 2
         height: ShellState.mediaOpen ? card.height : 0
         clip: true
-        x: popup.anchorX > 0
+        x: Math.round(popup.anchorX > 0
             ? Math.max(8, Math.min(parent.width - width - 8, popup.anchorX - width / 2))
-            : Math.round((parent.width - width) / 2)
+            : Math.round((parent.width - width) / 2))
         anchors.top: parent.top
         opacity: ShellState.mediaOpen ? 1.0 : 0.0
         Behavior on height { NumberAnimation { duration: 240; easing.type: Easing.OutQuint } }
@@ -76,6 +76,7 @@ PanelWindow {
             anchors {
                 top: card.top
                 right: card.left
+                rightMargin: -1
             }
             property color fillCol: Theme.frameBg
             onFillColChanged: requestPaint()
@@ -101,6 +102,7 @@ PanelWindow {
             anchors {
                 top: card.top
                 left: card.right
+                leftMargin: -1
             }
             property color fillCol: Theme.frameBg
             onFillColChanged: requestPaint()
