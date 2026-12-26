@@ -584,6 +584,7 @@ PanelWindow {
                             ShellState.mediaOpen = false
                             ShellState.batteryOpen = false
                             ShellState.clockOpen = false
+                            ShellState.wallpaperOpen = false
                             ShellState.perfOpen = !ShellState.perfOpen
                         }
                     }
