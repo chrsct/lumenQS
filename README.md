@@ -6,11 +6,16 @@ A Hyprland shell built with [Quickshell](https://quickshell.outfoxxed.me/), feat
 
 | Desktop | Side Menu |
 | :---: | :---: |
-| ![Desktop](assets/desktop.png) | ![Side Menu](assets/menu.png) |
+| ![Desktop](assets/desktop.png) | ![Menus](assets/menu.png) |
 
 | App Launcher | Settings |
 | :---: | :---: |
 | ![App Launcher](assets/launcher.png) | ![Settings](assets/settings.png) |
+
+| WiFi | Bluetooth |
+| :---: | :---: |
+| ![WiFi](assets/wifi.png) | ![Bluetooth](assets/bluetooth.png) |
+
 
 <details>
 <summary><strong>What's included</strong></summary>
@@ -35,6 +40,7 @@ A Hyprland shell built with [Quickshell](https://quickshell.outfoxxed.me/), feat
 | :--- | :--- |
 | `Super` | App launcher |
 | `Super + M` | Side menu |
+| `Super + Shift + M` | Power menu (Lock / Sleep / Reboot / Shutdown) |
 | `Super + ,` | Settings |
 | `Super + L` | Wallpaper |
 | `Super + Q` | Terminal (Kitty) |
