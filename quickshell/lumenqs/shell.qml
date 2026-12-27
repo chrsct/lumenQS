@@ -21,6 +21,7 @@ ShellRoot {
     BatteryPopup {
         anchorX: bar.batteryCenterX
     }
+    TrayMenuPopup {}
     QuickHubPopup {}
     ClockPopup {}
     NotificationPanel {}

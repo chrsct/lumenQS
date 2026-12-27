@@ -502,19 +502,32 @@ PanelWindow {
                                 hoverEnabled: true
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 cursorShape: Qt.PointingHandCursor
+                                property bool forceTip: false
+                                onExited: forceTip = false
                                 onClicked: function(mouse) {
-                                    if (mouse.button === Qt.LeftButton) {
-                                        modelData.activate()
+                                    if (mouse.button === Qt.RightButton) {
+                                        forceTip = !forceTip
+                                    } else if (modelData.hasMenu && modelData.menu) {
+                                        forceTip = false
+                                        var pos = trayMouse.mapToItem(null, trayMouse.width / 2, 0)
+                                        var same = ShellState.trayMenuOpen && ShellState.trayMenuHandle === modelData.menu
+                                        ShellState.closeAllPopups()
+                                        if (!same) {
+                                            ShellState.trayMenuX = pos.x
+                                            ShellState.trayMenuTitle = modelData.tooltipTitle || modelData.title || modelData.id || "Tray"
+                                            ShellState.trayMenuHandle = modelData.menu
+                                            ShellState.trayMenuOpen = true
+                                        }
                                     } else {
-                                        modelData.display(root, mouse.x, mouse.y)
+                                        modelData.activate()
                                     }
                                 }
                             }
 
                             ToolTip {
                                 id: trayTip
-                                visible: trayMouse.containsMouse
-                                delay: 450
+                                visible: trayMouse.forceTip
+                                delay: 0
                                 timeout: 4000
                                 text: modelData.tooltipTitle || modelData.title || modelData.id || "Tray"
                                 background: Rectangle {

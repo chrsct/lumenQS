@@ -38,6 +38,10 @@ QtObject {
     property int suspendTimeoutMin: 15
     property string powerProfile: "balanced"
     property bool settingsFromHub: false
+    property bool trayMenuOpen: false
+    property var trayMenuHandle: null
+    property string trayMenuTitle: ""
+    property real trayMenuX: 0
 
     function closeAllPopups() {
         mediaOpen = false
@@ -50,5 +54,6 @@ QtObject {
         launcherOpen = false
         wifiOpen = false
         btOpen = false
+        trayMenuOpen = false
     }
 }
