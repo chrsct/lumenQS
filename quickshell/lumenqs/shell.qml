@@ -68,6 +68,7 @@ ShellRoot {
             if (ShellState.locked || ShellState.powerMenuOpen) return
             ShellState.batteryOpen = false
             ShellState.perfOpen = false
+            ShellState.trayMenuOpen = false
             ShellState.clockOpen = !ShellState.clockOpen
         }
 

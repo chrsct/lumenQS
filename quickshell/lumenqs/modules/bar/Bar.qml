@@ -598,6 +598,7 @@ PanelWindow {
                             ShellState.batteryOpen = false
                             ShellState.clockOpen = false
                             ShellState.wallpaperOpen = false
+                            ShellState.trayMenuOpen = false
                             ShellState.perfOpen = !ShellState.perfOpen
                         }
                     }
@@ -652,6 +653,7 @@ PanelWindow {
                             ShellState.mediaOpen = false
                             ShellState.perfOpen = false
                             ShellState.clockOpen = false
+                            ShellState.trayMenuOpen = false
                             ShellState.batteryOpen = !ShellState.batteryOpen
                         }
                     }
@@ -721,6 +723,7 @@ PanelWindow {
                         onClicked: {
                             ShellState.batteryOpen = false
                             ShellState.perfOpen = false
+                            ShellState.trayMenuOpen = false
                             ShellState.clockOpen = !ShellState.clockOpen
                         }
                     }
