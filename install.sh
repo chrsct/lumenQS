@@ -43,6 +43,11 @@ else
   echo "Warning: Unsupported package manager. Install dependencies manually."
 fi
 
+echo "==> Disabling dunst so LumenQS handles notifications..."
+pkill -x dunst 2>/dev/null || true
+systemctl --user disable --now dunst.service 2>/dev/null || true
+systemctl --user mask dunst.service 2>/dev/null || true
+
 echo "==> Installing LumenQS to $TARGET_DIR..."
 mkdir -p "$TARGET_DIR" "$HOME/Pictures/wallpaper" "$HOME/.config/hypr" "$HOME/.config/kitty" "$HOME/.config/fastfetch"
 
