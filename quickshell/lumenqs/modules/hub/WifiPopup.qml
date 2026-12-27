@@ -164,6 +164,34 @@ PanelWindow {
         }
     }
 
+    Process {
+        id: pskProc
+        property var targetNet: null
+        onExited: function(exitCode) {
+            if (exitCode === 0) {
+                popup.statusMessage = "Connected!"
+                popup.passwordNetwork = null
+                pskProc.targetNet = null
+            } else {
+                popup.statusMessage = "Connection failed — check password"
+                if (pskProc.targetNet) {
+                    popup.passwordNetwork = pskProc.targetNet
+                    passwordInput.forceActiveFocus()
+                }
+            }
+        }
+    }
+
+    function connectWithPassword(net, pass) {
+        if (!net || !pass) return
+        var ssid = String(net.name || "")
+        if (ssid === "") return
+        popup.statusMessage = "Connecting to " + ssid + "..."
+        pskProc.targetNet = net
+        pskProc.command = ["sh", "-c", "nmcli connection delete \"$1\" >/dev/null 2>&1 || true; nmcli device wifi connect \"$1\" password \"$2\"", "_", ssid, pass]
+        pskProc.running = true
+    }
+
     Connections {
         target: ShellState
         function onWifiOpenChanged() {
@@ -203,7 +231,8 @@ PanelWindow {
         height: popup.radius
         anchors {
             bottom: card.bottom
-            right: card.left
+            right: sideCard.left
+            rightMargin: -1
         }
         property color fillCol: Theme.frameBg
         onFillColChanged: requestPaint()
@@ -247,10 +276,456 @@ PanelWindow {
         }
     }
 
+    Canvas {
+        id: sideTopEar
+        visible: sideCard.width > 0
+        width: popup.radius
+        height: popup.radius
+        anchors {
+            bottom: sideCard.top
+            right: card.left
+            rightMargin: -1
+        }
+        property color fillCol: Theme.frameBg
+        onFillColChanged: requestPaint()
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var r = Math.min(width, height)
+            ctx.fillStyle = fillCol
+            ctx.beginPath()
+            ctx.moveTo(r, 0)
+            ctx.lineTo(r, r)
+            ctx.lineTo(0, r)
+            ctx.arc(0, 0, r, Math.PI / 2, 0, true)
+            ctx.closePath()
+            ctx.fill()
+        }
+    }
+
+    Rectangle {
+        id: sideCard
+        property bool isOpen: popup.isShown && popup.powered && (popup.showHiddenForm || (popup.showManagePanel && popup.connectedSsid !== "") || popup.passwordNetwork !== null)
+        width: isOpen ? 280 : 0
+        height: popup.showManagePanel ? 236 : (popup.showHiddenForm ? 168 : 136)
+        anchors {
+            bottom: parent.bottom
+            right: card.left
+            rightMargin: -1
+        }
+        topLeftRadius: popup.radius
+        topRightRadius: 0
+        bottomLeftRadius: 0
+        bottomRightRadius: 0
+        color: Theme.frameBg
+        clip: true
+
+        Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutQuint } }
+        Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
+
+        MouseArea {
+            anchors.fill: parent
+        }
+
+        ColumnLayout {
+            visible: popup.showHiddenForm
+            anchors {
+                fill: parent
+                margins: 16
+            }
+            spacing: 10
+
+            Text {
+                text: "Connect to Hidden Network"
+                color: Theme.textPrimary
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize
+                font.weight: Font.Bold
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 34
+                radius: 12
+                color: Theme.surface
+
+                TextInput {
+                    id: hiddenSsidInput
+                    anchors {
+                        fill: parent
+                        leftMargin: 12
+                        rightMargin: 12
+                    }
+                    verticalAlignment: TextInput.AlignVCenter
+                    color: Theme.textPrimary
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize - 1
+                    clip: true
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Network name (SSID)"
+                        color: Theme.textMuted
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 2
+                        visible: hiddenSsidInput.text === ""
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 34
+                radius: 12
+                color: Theme.surface
+
+                TextInput {
+                    id: hiddenPassInput
+                    anchors {
+                        fill: parent
+                        leftMargin: 12
+                        rightMargin: 12
+                    }
+                    verticalAlignment: TextInput.AlignVCenter
+                    color: Theme.textPrimary
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize - 1
+                    echoMode: TextInput.Password
+                    clip: true
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Password (optional)"
+                        color: Theme.textMuted
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 2
+                        visible: hiddenPassInput.text === ""
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 32
+                    radius: 16
+                    color: cancelHiddenMouse.containsMouse ? Theme.surfaceHigh : Theme.surface
+                    Text {
+                        anchors.centerIn: parent
+                        text: "Cancel"
+                        color: Theme.textMuted
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 1
+                        font.weight: Font.DemiBold
+                    }
+                    MouseArea {
+                        id: cancelHiddenMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: popup.showHiddenForm = false
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 32
+                    radius: 16
+                    color: hiddenJoinMouse.containsMouse ? Qt.lighter(Theme.accent, 1.08) : Theme.accent
+                    Text {
+                        anchors.centerIn: parent
+                        text: "Join"
+                        color: Theme.frameBg
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 1
+                        font.weight: Font.DemiBold
+                    }
+                    MouseArea {
+                        id: hiddenJoinMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            var s = hiddenSsidInput.text.trim()
+                            var p = hiddenPassInput.text
+                            if (s === "") return
+                            popup.statusMessage = "Connecting to " + s + "..."
+                            if (p.length > 0) {
+                                hiddenProc.command = ["nmcli", "device", "wifi", "connect", s, "password", p, "hidden", "yes"]
+                            } else {
+                                hiddenProc.command = ["nmcli", "device", "wifi", "connect", s, "hidden", "yes"]
+                            }
+                            hiddenProc.running = true
+                        }
+                    }
+                }
+            }
+        }
+
+        ColumnLayout {
+            visible: popup.showManagePanel && popup.connectedSsid !== ""
+            anchors {
+                fill: parent
+                margins: 16
+            }
+            spacing: 10
+
+            RowLayout {
+                Layout.fillWidth: true
+                Text {
+                    Layout.fillWidth: true
+                    text: popup.connectedSsid
+                    color: Theme.accent
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                    font.weight: Font.Bold
+                    elide: Text.ElideRight
+                }
+                Text {
+                    text: "󰅖"
+                    color: Theme.textMuted
+                    font.family: Theme.iconFont
+                    font.pixelSize: Theme.fontSize
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: popup.showManagePanel = false
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 10
+
+                Rectangle {
+                    width: 112
+                    height: 112
+                    radius: 12
+                    color: "#FFFFFF"
+                    clip: true
+
+                    Image {
+                        anchors.fill: parent
+                        anchors.margins: 4
+                        source: popup.qrPath
+                        fillMode: Image.PreserveAspectFit
+                        smooth: false
+                        cache: false
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+
+                    Text {
+                        text: "IP: " + (popup.infoIp !== "" ? popup.infoIp : "...")
+                        color: Theme.textPrimary
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 3
+                    }
+                    Text {
+                        text: "GW: " + (popup.infoGateway !== "" ? popup.infoGateway : "...")
+                        color: Theme.textMuted
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 3
+                    }
+                    Text {
+                        text: "IF: " + (popup.infoIface !== "" ? popup.infoIface : "wlan0")
+                        color: Theme.textMuted
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 3
+                    }
+                    Text {
+                        text: popup.connectedNetObj ? ("Signal: " + Math.round((popup.connectedNetObj.signalStrength || 0) * 100) + "%") : ""
+                        color: Theme.accent
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 3
+                        font.bold: true
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 32
+                    radius: 16
+                    color: forgetMouse.containsMouse ? "#F38BA8" : Theme.surface
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "Forget"
+                        color: forgetMouse.containsMouse ? Theme.frameBg : "#F38BA8"
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 1
+                        font.weight: Font.DemiBold
+                    }
+
+                    MouseArea {
+                        id: forgetMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            forgetProc.command = ["nmcli", "connection", "delete", popup.connectedSsid]
+                            forgetProc.running = true
+                        }
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 32
+                    radius: 16
+                    color: manageDisMouse.containsMouse ? Theme.accent : Theme.surface
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "Disconnect"
+                        color: manageDisMouse.containsMouse ? Theme.frameBg : Theme.textPrimary
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 1
+                        font.weight: Font.DemiBold
+                    }
+
+                    MouseArea {
+                        id: manageDisMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (popup.connectedNetObj) popup.connectedNetObj.disconnect()
+                            popup.showManagePanel = false
+                        }
+                    }
+                }
+            }
+        }
+
+        ColumnLayout {
+            visible: popup.passwordNetwork !== null
+            anchors {
+                fill: parent
+                margins: 16
+            }
+            spacing: 10
+
+            Text {
+                Layout.fillWidth: true
+                text: popup.passwordNetwork ? ("Join " + popup.passwordNetwork.name) : ""
+                color: Theme.textPrimary
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize
+                font.weight: Font.Bold
+                elide: Text.ElideRight
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 34
+                radius: 12
+                color: Theme.surface
+
+                TextInput {
+                    id: passwordInput
+                    anchors {
+                        fill: parent
+                        leftMargin: 12
+                        rightMargin: 12
+                    }
+                    verticalAlignment: TextInput.AlignVCenter
+                    color: Theme.textPrimary
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize - 1
+                    echoMode: TextInput.Password
+                    clip: true
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Enter password"
+                        color: Theme.textMuted
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 2
+                        visible: passwordInput.text === ""
+                    }
+                    onAccepted: {
+                        if (popup.passwordNetwork && text.length > 0) {
+                            popup.connectWithPassword(popup.passwordNetwork, text)
+                            text = ""
+                        }
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 32
+                    radius: 16
+                    color: cancelPassMouse.containsMouse ? Theme.surfaceHigh : Theme.surface
+                    Text {
+                        anchors.centerIn: parent
+                        text: "Cancel"
+                        color: Theme.textMuted
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 1
+                        font.weight: Font.DemiBold
+                    }
+                    MouseArea {
+                        id: cancelPassMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            popup.passwordNetwork = null
+                            passwordInput.text = ""
+                        }
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 32
+                    radius: 16
+                    color: joinMouse.containsMouse ? Qt.lighter(Theme.accent, 1.08) : Theme.accent
+                    Text {
+                        anchors.centerIn: parent
+                        text: "Join"
+                        color: Theme.frameBg
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 1
+                        font.weight: Font.DemiBold
+                    }
+                    MouseArea {
+                        id: joinMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (popup.passwordNetwork && passwordInput.text.length > 0) {
+                                popup.connectWithPassword(popup.passwordNetwork, passwordInput.text)
+                                passwordInput.text = ""
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     Rectangle {
         id: card
-        width: popup.isShown ? 300 : 0
-        height: popup.isShown ? 490 : 0
+        width: popup.isShown ? 310 : 0
+        height: popup.isShown ? 420 : 0
         anchors {
             bottom: parent.bottom
             right: parent.right
@@ -266,10 +741,10 @@ PanelWindow {
         Keys.onEscapePressed: ShellState.wifiOpen = false
 
         Behavior on width {
-            NumberAnimation { duration: 320; easing.type: Easing.OutQuint }
+            NumberAnimation { duration: 300; easing.type: Easing.OutQuint }
         }
         Behavior on height {
-            NumberAnimation { duration: 320; easing.type: Easing.OutQuint }
+            NumberAnimation { duration: 300; easing.type: Easing.OutQuint }
         }
 
         ColumnLayout {
@@ -310,17 +785,19 @@ PanelWindow {
                 }
 
                 Rectangle {
-                    width: 32
-                    height: 32
-                    radius: 10
-                    color: popup.showHiddenForm ? Theme.accent : (hiddenBtnMouse.containsMouse ? Theme.surfaceHighTranslucent : Theme.surfaceTranslucent)
+                    visible: popup.powered
+                    width: 28
+                    height: 28
+                    radius: 14
+                    color: popup.showHiddenForm ? Theme.accent : (hiddenBtnMouse.containsMouse ? Theme.surfaceHigh : Theme.surface)
+                    Behavior on color { ColorAnimation { duration: 150 } }
 
                     Text {
                         anchors.centerIn: parent
                         text: "󰐕"
-                        color: popup.showHiddenForm ? Theme.frameBg : (hiddenBtnMouse.containsMouse ? Theme.accent : Theme.textMuted)
+                        color: popup.showHiddenForm ? Theme.frameBg : Theme.textPrimary
                         font.family: Theme.iconFont
-                        font.pixelSize: Theme.fontSize + 1
+                        font.pixelSize: Theme.fontSize
                     }
 
                     MouseArea {
@@ -338,17 +815,36 @@ PanelWindow {
                 }
 
                 Rectangle {
-                    width: 32
-                    height: 32
-                    radius: 10
-                    color: scanMouse.containsMouse ? Theme.surfaceHighTranslucent : Theme.surfaceTranslucent
+                    visible: popup.powered
+                    width: 28
+                    height: 28
+                    radius: 14
+                    color: (popup.wifiDevice && popup.wifiDevice.scannerEnabled) ? Theme.accent : (scanMouse.containsMouse ? Theme.surfaceHigh : Theme.surface)
+                    Behavior on color { ColorAnimation { duration: 150 } }
 
                     Text {
                         anchors.centerIn: parent
                         text: "󰑐"
-                        color: (popup.wifiDevice && popup.wifiDevice.scannerEnabled) || scanMouse.containsMouse ? Theme.accent : Theme.textMuted
+                        color: (popup.wifiDevice && popup.wifiDevice.scannerEnabled) ? Theme.frameBg : Theme.textPrimary
                         font.family: Theme.iconFont
-                        font.pixelSize: Theme.fontSize + 1
+                        font.pixelSize: Theme.fontSize
+
+                        RotationAnimation on rotation {
+                            from: 0
+                            to: 360
+                            duration: 900
+                            loops: Animation.Infinite
+                            running: popup.wifiDevice !== null && popup.wifiDevice.scannerEnabled
+                        }
+                    }
+
+                    Timer {
+                        id: wifiScanAutoStop
+                        interval: 8000
+                        repeat: false
+                        onTriggered: {
+                            if (popup.wifiDevice) popup.wifiDevice.scannerEnabled = false
+                        }
                     }
 
                     MouseArea {
@@ -357,9 +853,9 @@ PanelWindow {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            if (popup.wifiDevice) {
-                                popup.wifiDevice.scannerEnabled = false
+                            if (popup.wifiDevice && popup.powered) {
                                 popup.wifiDevice.scannerEnabled = true
+                                wifiScanAutoStop.restart()
                                 popup.statusMessage = "Scanning..."
                             }
                         }
@@ -367,392 +863,28 @@ PanelWindow {
                 }
 
                 Rectangle {
-                    width: 32
-                    height: 32
-                    radius: 10
-                    color: powerToggleMouse.containsMouse ? Theme.surfaceHighTranslucent : Theme.surfaceTranslucent
+                    width: 42
+                    height: 24
+                    radius: 12
+                    color: popup.powered ? Theme.accent : Theme.surfaceHigh
+                    Behavior on color { ColorAnimation { duration: 150 } }
 
-                    Text {
-                        anchors.centerIn: parent
-                        text: popup.powered ? "󰤨" : "󰤭"
-                        color: popup.powered ? Theme.accent : "#F38BA8"
-                        font.family: Theme.iconFont
-                        font.pixelSize: Theme.fontSize + 1
+                    Rectangle {
+                        width: 18
+                        height: 18
+                        radius: popup.powered ? 6 : 9
+                        y: 3
+                        x: popup.powered ? 21 : 3
+                        color: Theme.frameBg
+                        Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutQuint } }
+                        Behavior on radius { NumberAnimation { duration: 120; easing.type: Easing.OutQuint } }
                     }
 
                     MouseArea {
-                        id: powerToggleMouse
                         anchors.fill: parent
-                        hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             Networking.wifiEnabled = !Networking.wifiEnabled
-                        }
-                    }
-                }
-            }
-
-            Rectangle {
-                visible: popup.showHiddenForm
-                Layout.fillWidth: true
-                Layout.preferredHeight: 118
-                radius: 12
-                color: Theme.surfaceTranslucent
-
-                ColumnLayout {
-                    anchors {
-                        fill: parent
-                        margins: 10
-                    }
-                    spacing: 6
-
-                    Text {
-                        text: "Connect to Hidden Network"
-                        color: Theme.textPrimary
-                        font.family: Theme.font
-                        font.pixelSize: Theme.fontSize - 2
-                        font.bold: true
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 30
-                        radius: 8
-                        color: Theme.popupFrame
-
-                        TextInput {
-                            id: hiddenSsidInput
-                            anchors {
-                                fill: parent
-                                leftMargin: 10
-                                rightMargin: 10
-                            }
-                            verticalAlignment: TextInput.AlignVCenter
-                            color: Theme.textPrimary
-                            font.family: Theme.font
-                            font.pixelSize: Theme.fontSize - 1
-                            clip: true
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "Network name (SSID)"
-                                color: Theme.textMuted
-                                font.family: Theme.font
-                                font.pixelSize: Theme.fontSize - 2
-                                visible: hiddenSsidInput.text === ""
-                            }
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 8
-
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 30
-                            radius: 8
-                            color: Theme.popupFrame
-
-                            TextInput {
-                                id: hiddenPassInput
-                                anchors {
-                                    fill: parent
-                                    leftMargin: 10
-                                    rightMargin: 10
-                                }
-                                verticalAlignment: TextInput.AlignVCenter
-                                color: Theme.textPrimary
-                                font.family: Theme.font
-                                font.pixelSize: Theme.fontSize - 1
-                                echoMode: TextInput.Password
-                                clip: true
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "Password (optional)"
-                                    color: Theme.textMuted
-                                    font.family: Theme.font
-                                    font.pixelSize: Theme.fontSize - 2
-                                    visible: hiddenPassInput.text === ""
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            Layout.preferredWidth: 62
-                            Layout.preferredHeight: 30
-                            radius: 8
-                            color: hiddenJoinMouse.containsMouse ? "#B4BEFE" : Theme.accent
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: "Join"
-                                color: Theme.frameBg
-                                font.family: Theme.font
-                                font.pixelSize: Theme.fontSize - 2
-                                font.bold: true
-                            }
-
-                            MouseArea {
-                                id: hiddenJoinMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    var s = hiddenSsidInput.text.trim()
-                                    var p = hiddenPassInput.text
-                                    if (s === "") return
-                                    popup.statusMessage = "Connecting to " + s + "..."
-                                    if (p.length > 0) {
-                                        hiddenProc.command = ["nmcli", "device", "wifi", "connect", s, "password", p, "hidden", "yes"]
-                                    } else {
-                                        hiddenProc.command = ["nmcli", "device", "wifi", "connect", s, "hidden", "yes"]
-                                    }
-                                    hiddenProc.running = true
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            Rectangle {
-                visible: popup.showManagePanel && popup.connectedSsid !== ""
-                Layout.fillWidth: true
-                Layout.preferredHeight: 215
-                radius: 12
-                color: Theme.surfaceTranslucent
-
-                ColumnLayout {
-                    anchors {
-                        fill: parent
-                        margins: 12
-                    }
-                    spacing: 8
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Text {
-                            Layout.fillWidth: true
-                            text: popup.connectedSsid
-                            color: Theme.accent
-                            font.family: Theme.font
-                            font.pixelSize: Theme.fontSize - 1
-                            font.bold: true
-                            elide: Text.ElideRight
-                        }
-                        Text {
-                            text: "󰅖"
-                            color: Theme.textMuted
-                            font.family: Theme.iconFont
-                            font.pixelSize: Theme.fontSize
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: popup.showManagePanel = false
-                            }
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        spacing: 10
-
-                        Rectangle {
-                            width: 112
-                            height: 112
-                            radius: 10
-                            color: "#FFFFFF"
-                            clip: true
-
-                            Image {
-                                anchors.fill: parent
-                                anchors.margins: 4
-                                source: popup.qrPath
-                                fillMode: Image.PreserveAspectFit
-                                smooth: false
-                                cache: false
-                            }
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 4
-
-                            Text {
-                                text: "IP: " + (popup.infoIp !== "" ? popup.infoIp : "...")
-                                color: Theme.textPrimary
-                                font.family: Theme.font
-                                font.pixelSize: Theme.fontSize - 3
-                            }
-                            Text {
-                                text: "GW: " + (popup.infoGateway !== "" ? popup.infoGateway : "...")
-                                color: Theme.textMuted
-                                font.family: Theme.font
-                                font.pixelSize: Theme.fontSize - 3
-                            }
-                            Text {
-                                text: "IF: " + (popup.infoIface !== "" ? popup.infoIface : "wlan0")
-                                color: Theme.textMuted
-                                font.family: Theme.font
-                                font.pixelSize: Theme.fontSize - 3
-                            }
-                            Text {
-                                text: popup.connectedNetObj ? ("Signal: " + Math.round((popup.connectedNetObj.signalStrength || 0) * 100) + "%") : ""
-                                color: Theme.accent
-                                font.family: Theme.font
-                                font.pixelSize: Theme.fontSize - 3
-                                font.bold: true
-                            }
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 8
-
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 30
-                            radius: 8
-                            color: forgetMouse.containsMouse ? "#F38BA8" : Theme.frameTranslucent
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: "Forget"
-                                color: forgetMouse.containsMouse ? Theme.frameBg : "#F38BA8"
-                                font.family: Theme.font
-                                font.pixelSize: Theme.fontSize - 2
-                                font.bold: true
-                            }
-
-                            MouseArea {
-                                id: forgetMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    forgetProc.command = ["nmcli", "connection", "delete", popup.connectedSsid]
-                                    forgetProc.running = true
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 30
-                            radius: 8
-                            color: manageDisMouse.containsMouse ? Theme.accent : Theme.frameTranslucent
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: "Disconnect"
-                                color: manageDisMouse.containsMouse ? Theme.frameBg : Theme.textPrimary
-                                font.family: Theme.font
-                                font.pixelSize: Theme.fontSize - 2
-                                font.bold: true
-                            }
-
-                            MouseArea {
-                                id: manageDisMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (popup.connectedNetObj) popup.connectedNetObj.disconnect()
-                                    popup.showManagePanel = false
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            Rectangle {
-                visible: popup.passwordNetwork !== null
-                Layout.fillWidth: true
-                Layout.preferredHeight: 84
-                radius: 12
-                color: Theme.surfaceTranslucent
-
-                ColumnLayout {
-                    anchors {
-                        fill: parent
-                        margins: 10
-                    }
-                    spacing: 6
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: popup.passwordNetwork ? "Password for " + popup.passwordNetwork.name : ""
-                        color: Theme.textPrimary
-                        font.family: Theme.font
-                        font.pixelSize: Theme.fontSize - 2
-                        font.weight: Font.DemiBold
-                        elide: Text.ElideRight
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 8
-
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 32
-                            radius: 8
-                            color: Theme.popupFrame
-
-                            TextInput {
-                                id: passwordInput
-                                anchors {
-                                    fill: parent
-                                    leftMargin: 10
-                                    rightMargin: 10
-                                }
-                                verticalAlignment: TextInput.AlignVCenter
-                                color: Theme.textPrimary
-                                font.family: Theme.font
-                                font.pixelSize: Theme.fontSize - 1
-                                echoMode: TextInput.Password
-                                clip: true
-                                onAccepted: {
-                                    if (popup.passwordNetwork) {
-                                        popup.passwordNetwork.connectWithPsk(text)
-                                        popup.passwordNetwork = null
-                                        text = ""
-                                    }
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            Layout.preferredWidth: 66
-                            Layout.preferredHeight: 32
-                            radius: 8
-                            color: joinMouse.containsMouse ? "#B4BEFE" : Theme.accent
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: "Join"
-                                color: Theme.frameBg
-                                font.family: Theme.font
-                                font.pixelSize: Theme.fontSize - 2
-                                font.bold: true
-                            }
-
-                            MouseArea {
-                                id: joinMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (popup.passwordNetwork) {
-                                        popup.passwordNetwork.connectWithPsk(passwordInput.text)
-                                        popup.passwordNetwork = null
-                                        passwordInput.text = ""
-                                    }
-                                }
-                            }
                         }
                     }
                 }
@@ -838,8 +970,38 @@ PanelWindow {
                             }
                         }
 
+                        Rectangle {
+                            visible: modelData.known && !modelData.connected && !isOpen
+                            width: 24
+                            height: 24
+                            radius: 12
+                            color: rekeyMouse.containsMouse ? Theme.surfaceHigh : "transparent"
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "󰌋"
+                                color: rekeyMouse.containsMouse ? Theme.accent : Theme.textMuted
+                                font.family: Theme.iconFont
+                                font.pixelSize: Theme.fontSize - 1
+                            }
+
+                            MouseArea {
+                                id: rekeyMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    popup.showManagePanel = false
+                                    popup.showHiddenForm = false
+                                    popup.passwordNetwork = modelData
+                                    passwordInput.text = ""
+                                    passwordInput.forceActiveFocus()
+                                }
+                            }
+                        }
+
                         Text {
-                            visible: !isOpen && !modelData.connected
+                            visible: !isOpen && !modelData.connected && !modelData.known
                             text: "󰌾"
                             color: Theme.textMuted
                             font.family: Theme.iconFont
@@ -884,6 +1046,7 @@ PanelWindow {
                             }
                             if (isOpen || modelData.known) {
                                 popup.passwordNetwork = null
+                                popup.statusMessage = "Connecting to " + modelData.name + "..."
                                 modelData.connect()
                             } else {
                                 popup.showManagePanel = false
