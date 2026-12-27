@@ -1,4 +1,5 @@
 import Quickshell 0.1
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Notifications
 import QtQuick
@@ -31,13 +32,50 @@ PanelWindow {
 
     readonly property real radius: (Config.cornerRadius !== undefined ? Config.cornerRadius : 18)
     property var toastNotif: null
-    property var notifTimes: ({})
+    property var historyList: []
+    readonly property string historyPath: Quickshell.env("HOME") + "/.config/quickshell/lumenqs/notifications.json"
+
+    FileView {
+        id: historyFile
+        path: popup.historyPath
+        onLoaded: {
+            try {
+                var parsed = JSON.parse(text())
+                if (Array.isArray(parsed)) popup.historyList = parsed.slice(0, 15)
+            } catch (e) {}
+        }
+    }
+
+    function saveHistory() {
+        var json = JSON.stringify(popup.historyList)
+        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" > \"$2\"", "_", json, popup.historyPath])
+    }
+
+    function clearAllNotifs() {
+        var list = notifServer.trackedNotifications.values.slice()
+        for (var i = 0; i < list.length; i++) list[i].dismiss()
+        popup.historyList = []
+        popup.saveHistory()
+    }
+
+    function dismissAppNotifs(appName) {
+        var list = notifServer.trackedNotifications.values.slice()
+        for (var i = 0; i < list.length; i++) {
+            if ((list[i].appName || "Notification") === appName) list[i].dismiss()
+        }
+        var next = []
+        for (var j = 0; j < popup.historyList.length; j++) {
+            if ((popup.historyList[j].appName || "Notification") !== appName) next.push(popup.historyList[j])
+        }
+        popup.historyList = next
+        popup.saveHistory()
+    }
 
     property var groupedNotifs: {
-        var list = notifServer.trackedNotifications.values
+        var list = popup.historyList
         var map = {}
         var order = []
-        for (var i = list.length - 1; i >= 0; i--) {
+        for (var i = 0; i < list.length; i++) {
             var n = list[i]
             var app = n.appName || "Notification"
             if (!map[app]) {
@@ -49,8 +87,7 @@ PanelWindow {
         return order
     }
 
-    function formatNotifTime(id) {
-        var ts = popup.notifTimes[id]
+    function formatNotifTime(ts) {
         if (!ts) return ""
         var fmt = ShellState.clockFormat === "24h" ? "HH:mm" : (ShellState.clockFormat === "12h_lower" ? "h:mm ap" : "h:mm AP")
         return Qt.formatDateTime(new Date(ts), fmt)
@@ -68,14 +105,19 @@ PanelWindow {
         keepOnReload: true
         onNotification: function(notification) {
             notification.tracked = true
-            var tracked = notifServer.trackedNotifications.values
-            while (tracked.length > 15) {
-                tracked[0].dismiss()
-                tracked = notifServer.trackedNotifications.values
+            var entry = {
+                id: notification.id,
+                appName: notification.appName || "Notification",
+                summary: notification.summary || "",
+                body: notification.body || "",
+                ts: Date.now()
             }
-            var map = Object.assign({}, popup.notifTimes)
-            map[notification.id] = Date.now()
-            popup.notifTimes = map
+            var next = [entry]
+            for (var i = 0; i < popup.historyList.length; i++) {
+                if (popup.historyList[i].id !== entry.id) next.push(popup.historyList[i])
+            }
+            popup.historyList = next.slice(0, 15)
+            popup.saveHistory()
             if (!ShellState.dndOn && !ShellState.notifOpen) {
                 popup.toastNotif = notification
                 toastTimer.restart()
@@ -86,7 +128,7 @@ PanelWindow {
     Binding {
         target: ShellState
         property: "notifCount"
-        value: notifServer.trackedNotifications.values.length
+        value: popup.historyList.length
     }
 
     PanelWindow {
@@ -335,12 +377,7 @@ PanelWindow {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                var list = notifServer.trackedNotifications.values.slice()
-                                for (var i = 0; i < list.length; i++) {
-                                    list[i].dismiss()
-                                }
-                            }
+                            onClicked: popup.clearAllNotifs()
                         }
                     }
                 }
@@ -351,7 +388,7 @@ PanelWindow {
 
                     ColumnLayout {
                         anchors.centerIn: parent
-                        visible: notifServer.trackedNotifications.values.length === 0
+                        visible: popup.historyList.length === 0
                         spacing: 8
 
                         Text {
@@ -432,8 +469,8 @@ PanelWindow {
                                     Item { Layout.fillWidth: true }
 
                                     Text {
-                                        visible: popup.formatNotifTime(modelData.latest.id) !== ""
-                                        text: popup.formatNotifTime(modelData.latest.id)
+                                        visible: popup.formatNotifTime(modelData.latest.ts) !== ""
+                                        text: popup.formatNotifTime(modelData.latest.ts)
                                         color: Theme.textMuted
                                         font.family: Theme.font
                                         font.pixelSize: Theme.fontSize - 3
@@ -464,10 +501,7 @@ PanelWindow {
                                             anchors.fill: parent
                                             anchors.margins: -5
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: {
-                                                var arr = modelData.items.slice()
-                                                for (var i = 0; i < arr.length; i++) arr[i].dismiss()
-                                            }
+                                            onClicked: popup.dismissAppNotifs(modelData.appName)
                                         }
                                     }
                                 }
