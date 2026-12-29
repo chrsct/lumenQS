@@ -7,7 +7,7 @@ hl.monitor({
 
 local terminal = "kitty --start-as=minimized"
 local google_lens = "quicksnip"
-local fileManager = "dolphin"
+local fileManager = "nautilus"
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
