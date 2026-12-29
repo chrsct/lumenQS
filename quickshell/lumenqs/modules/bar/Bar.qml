@@ -35,6 +35,38 @@ PanelWindow {
     property real perfCenterX: 0
     property real batteryCenterX: 0
     property real mediaCenterX: 0
+    property var urgentWorkspaces: ({})
+
+    Connections {
+        target: Hyprland
+        function onFocusedWorkspaceChanged() {
+            var ws = Hyprland.focusedWorkspace
+            if (ws && root.urgentWorkspaces[ws.id]) {
+                var next = Object.assign({}, root.urgentWorkspaces)
+                delete next[ws.id]
+                root.urgentWorkspaces = next
+            }
+        }
+        function onRawEvent(event) {
+            if (event.name === "urgent") {
+                var addr = String(event.data || "").trim().toLowerCase()
+                if (addr.indexOf("0x") === 0) addr = addr.slice(2)
+                var list = Hyprland.toplevels.values
+                var activeId = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1
+                for (var i = 0; i < list.length; i++) {
+                    var t = list[i]
+                    var tAddr = String(t.address || "").toLowerCase()
+                    if (tAddr.indexOf("0x") === 0) tAddr = tAddr.slice(2)
+                    if (tAddr === addr && t.workspace && t.workspace.id !== activeId) {
+                        var next = Object.assign({}, root.urgentWorkspaces)
+                        next[t.workspace.id] = true
+                        root.urgentWorkspaces = next
+                        break
+                    }
+                }
+            }
+        }
+    }
     property bool showCava: false
     property var cavaBars: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     property string lastTrackTitle: root.activePlayer ? (root.activePlayer.trackTitle || "") : ""
@@ -409,12 +441,32 @@ PanelWindow {
                             Text {
                                 anchors.centerIn: parent
                                 text: modelData.id
-                                color: parent.isActive ? Theme.accent : (wsMouse.containsMouse ? Theme.textPrimary : Theme.textMuted)
+                                color: parent.isActive ? Theme.accent : (root.urgentWorkspaces[modelData.id] ? "#F59E0B" : (wsMouse.containsMouse ? Theme.textPrimary : Theme.textMuted))
                                 font.family: Theme.font
                                 font.pixelSize: Theme.fontSize - 1
-                                font.weight: parent.isActive ? Font.Bold : Font.Medium
+                                font.weight: (parent.isActive || root.urgentWorkspaces[modelData.id]) ? Font.Bold : Font.Medium
 
                                 Behavior on color { ColorAnimation { duration: 150 } }
+                            }
+
+                            Rectangle {
+                                visible: !parent.isActive && Boolean(root.urgentWorkspaces[modelData.id])
+                                width: 6
+                                height: 6
+                                radius: 3
+                                color: "#F59E0B"
+                                anchors {
+                                    top: parent.top
+                                    right: parent.right
+                                    topMargin: 2
+                                    rightMargin: 2
+                                }
+                                SequentialAnimation on opacity {
+                                    running: !parent.parent.isActive && Boolean(root.urgentWorkspaces[modelData.id])
+                                    loops: Animation.Infinite
+                                    NumberAnimation { from: 1.0; to: 0.25; duration: 650; easing.type: Easing.InOutSine }
+                                    NumberAnimation { from: 0.25; to: 1.0; duration: 650; easing.type: Easing.InOutSine }
+                                }
                             }
 
                             MouseArea {
