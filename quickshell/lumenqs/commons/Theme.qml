@@ -279,7 +279,32 @@ QtObject {
                 + "color12 " + dirCol + "\n"
             var scheme = ShellState.lightMode ? "prefer-light" : "prefer-dark"
             var gtkTheme = ShellState.lightMode ? "Adwaita" : "Adwaita-dark"
-            Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/kitty\" && printf '%s' \"$1\" > \"$HOME/.config/kitty/lumenqs-theme.conf\" && pkill -USR1 kitty 2>/dev/null || true; gsettings set org.gnome.desktop.interface color-scheme \"$2\" 2>/dev/null || true; gsettings set org.gnome.desktop.interface gtk-theme \"$3\" 2>/dev/null || true", "_", conf, scheme, gtkTheme])
+            var iconTheme = ShellState.lightMode ? "Papirus-Light" : "Papirus-Dark"
+            var gtkCss = "@define-color accent_color " + acc + ";\n"
+                + "@define-color accent_bg_color " + acc + ";\n"
+                + "@define-color accent_fg_color " + theme.rawFrameBg.toString() + ";\n"
+                + "@define-color window_bg_color " + theme.rawFrameBg.toString() + ";\n"
+                + "@define-color window_fg_color " + fg + ";\n"
+                + "@define-color view_bg_color " + theme.rawSurface.toString() + ";\n"
+                + "@define-color view_fg_color " + fg + ";\n"
+                + "@define-color headerbar_bg_color " + theme.rawFrameBg.toString() + ";\n"
+                + "@define-color headerbar_fg_color " + fg + ";\n"
+                + "@define-color sidebar_bg_color " + theme.rawFrameBg.toString() + ";\n"
+                + "@define-color sidebar_fg_color " + fg + ";\n"
+                + "@define-color card_bg_color " + sel + ";\n"
+                + "@define-color card_fg_color " + fg + ";\n"
+                + "@define-color popover_bg_color " + theme.rawSurface.toString() + ";\n"
+                + "@define-color popover_fg_color " + fg + ";\n"
+                + "@define-color dialog_bg_color " + theme.rawSurface.toString() + ";\n"
+                + "@define-color dialog_fg_color " + fg + ";\n"
+                + "headerbar { box-shadow: none; border-bottom: none; }\n"
+                + "placessidebar list row { border-radius: 12px; margin: 2px 6px; }\n"
+                + "placessidebar list row:selected { background-color: alpha(@accent_bg_color, 0.22); color: @accent_color; font-weight: 600; }\n"
+                + ".nautilus-grid-view child, .nautilus-list-view row { border-radius: 14px; }\n"
+                + ".nautilus-grid-view child:selected, .nautilus-list-view row:selected { background-color: alpha(@accent_bg_color, 0.24); }\n"
+                + ".path-bar-box, entry, searchbar entry { border-radius: 999px; }\n"
+                + "scrollbar slider { min-width: 5px; min-height: 5px; border-radius: 999px; }\n"
+            Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/kitty\" \"$HOME/.config/gtk-4.0\" && printf '%s' \"$1\" > \"$HOME/.config/kitty/lumenqs-theme.conf\" && printf '%s' \"$4\" > \"$HOME/.config/gtk-4.0/gtk.css\" && pkill -USR1 kitty 2>/dev/null || true; gsettings set org.gnome.desktop.interface color-scheme \"$2\" 2>/dev/null || true; gsettings set org.gnome.desktop.interface gtk-theme \"$3\" 2>/dev/null || true; gsettings set org.gnome.desktop.interface icon-theme \"$5\" 2>/dev/null || true", "_", conf, scheme, gtkTheme, gtkCss, iconTheme])
         }
     }
 }
