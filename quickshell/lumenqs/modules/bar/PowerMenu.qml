@@ -24,6 +24,13 @@ PanelWindow {
     WlrLayershell.exclusiveZone: -1
     WlrLayershell.keyboardFocus: ShellState.powerMenuOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     Shortcut { sequence: "Escape"; enabled: ShellState.powerMenuOpen; onActivated: ShellState.powerMenuOpen = false }
+    Shortcut { sequence: "Left"; enabled: ShellState.powerMenuOpen; onActivated: powerWin.selectedIndex = (powerWin.selectedIndex + 3) % 4 }
+    Shortcut { sequence: "Right"; enabled: ShellState.powerMenuOpen; onActivated: powerWin.selectedIndex = (powerWin.selectedIndex + 1) % 4 }
+    Shortcut { sequence: "Return"; enabled: ShellState.powerMenuOpen; onActivated: powerWin.triggerAction(powerWin.actionIds[powerWin.selectedIndex]) }
+    Shortcut { sequence: "Enter"; enabled: ShellState.powerMenuOpen; onActivated: powerWin.triggerAction(powerWin.actionIds[powerWin.selectedIndex]) }
+
+    property int selectedIndex: 0
+    readonly property var actionIds: ["lock", "sleep", "reboot", "shutdown"]
 
     property bool buttonsReady: false
     property string hoveredLabel: ""
@@ -163,12 +170,14 @@ PanelWindow {
 
                     Rectangle {
                         required property var modelData
+                        required property int index
                         property bool isDanger: modelData.id === "shutdown"
+                        property bool isSelected: pmMouse.containsMouse || powerWin.selectedIndex === index
                         width: 52
                         height: 52
-                        radius: !powerWin.buttonsReady ? 26 : (pmMouse.containsMouse ? 16 : 26)
-                        color: pmMouse.containsMouse ? (isDanger ? "#F38BA8" : Theme.accent) : Theme.surface
-                        scale: !powerWin.buttonsReady ? 0.5 : (pmMouse.pressed ? 0.92 : (pmMouse.containsMouse ? 1.06 : 1.0))
+                        radius: !powerWin.buttonsReady ? 26 : (isSelected ? 16 : 26)
+                        color: isSelected ? (isDanger ? "#F38BA8" : Theme.accent) : Theme.surface
+                        scale: !powerWin.buttonsReady ? 0.5 : (pmMouse.pressed ? 0.92 : (isSelected ? 1.06 : 1.0))
 
                         Behavior on scale { NumberAnimation { duration: 240; easing.type: Easing.OutQuint } }
                         Behavior on radius { NumberAnimation { duration: 120; easing.type: Easing.OutQuint } }
@@ -177,7 +186,7 @@ PanelWindow {
                         Text {
                             anchors.centerIn: parent
                             text: modelData.icon
-                            color: pmMouse.containsMouse ? Theme.frameBg : (parent.isDanger ? "#F38BA8" : Theme.textPrimary)
+                            color: parent.isSelected ? Theme.frameBg : (parent.isDanger ? "#F38BA8" : Theme.textPrimary)
                             font.family: Theme.iconFont
                             font.pixelSize: 20
                         }
@@ -187,7 +196,10 @@ PanelWindow {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onEntered: powerWin.hoveredLabel = modelData.label
+                            onEntered: {
+                                powerWin.selectedIndex = index
+                                powerWin.hoveredLabel = modelData.label
+                            }
                             onExited: if (powerWin.hoveredLabel === modelData.label) powerWin.hoveredLabel = ""
                             onClicked: powerWin.triggerAction(modelData.id)
                         }
