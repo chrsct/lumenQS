@@ -42,6 +42,8 @@ QtObject {
     property var trayMenuHandle: null
     property string trayMenuTitle: ""
     property real trayMenuX: 0
+    property bool isFullscreen: false
+    readonly property int edgeMargin: isFullscreen ? 0 : 8
 
     function closeAllPopups() {
         mediaOpen = false

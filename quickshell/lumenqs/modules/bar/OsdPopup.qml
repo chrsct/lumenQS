@@ -36,7 +36,7 @@ PanelWindow {
     }
 
     margins {
-        bottom: ShellState.settingsOpen ? 338 : 8
+        bottom: ShellState.settingsOpen ? (330 + ShellState.edgeMargin) : ShellState.edgeMargin
     }
 
     implicitHeight: 90

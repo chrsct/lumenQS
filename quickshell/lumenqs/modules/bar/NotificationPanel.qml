@@ -19,7 +19,7 @@ PanelWindow {
     }
 
     margins {
-        top: Theme.barHeight
+        top: ShellState.isFullscreen ? 0 : Theme.barHeight
     }
 
     color: "transparent"
@@ -139,7 +139,7 @@ PanelWindow {
             left: true
         }
         margins {
-            top: Theme.barHeight + 10
+            top: (ShellState.isFullscreen ? 0 : Theme.barHeight) + 10
             left: 16
         }
         implicitWidth: 280
@@ -231,7 +231,7 @@ PanelWindow {
         anchors {
             top: parent.top
             left: parent.left
-            leftMargin: 8
+            leftMargin: ShellState.edgeMargin
         }
         Behavior on width { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
 

@@ -18,7 +18,7 @@ PanelWindow {
     }
 
     margins {
-        top: Theme.barHeight
+        top: ShellState.isFullscreen ? 0 : Theme.barHeight
     }
 
     color: "transparent"
@@ -113,7 +113,7 @@ PanelWindow {
             top: parent.top
             topMargin: 0
             right: parent.right
-            rightMargin: 8
+            rightMargin: ShellState.edgeMargin
         }
         Behavior on width { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
         Behavior on height { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }

@@ -110,6 +110,14 @@ ShellRoot {
         target: Hyprland
         function onFocusedWorkspaceChanged() {
             ShellState.closeAllPopups()
+            ShellState.isFullscreen = Hyprland.focusedWorkspace ? Boolean(Hyprland.focusedWorkspace.hasFullscreen) : false
+        }
+        function onRawEvent(event) {
+            if (event.name === "fullscreen") {
+                ShellState.isFullscreen = (String(event.data || "").trim() === "1")
+            } else if (event.name === "closewindow" || event.name === "activewindow" || event.name === "workspace") {
+                ShellState.isFullscreen = Hyprland.focusedWorkspace ? Boolean(Hyprland.focusedWorkspace.hasFullscreen) : false
+            }
         }
     }
 

@@ -74,9 +74,9 @@ PanelWindow {
         clip: true
         anchors {
             bottom: parent.bottom
-            bottomMargin: 8
+            bottomMargin: ShellState.edgeMargin
             left: parent.left
-            leftMargin: 8
+            leftMargin: ShellState.edgeMargin
         }
         Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutQuint } }
         Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.OutQuint } }

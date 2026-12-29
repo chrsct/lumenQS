@@ -19,7 +19,7 @@ PanelWindow {
     }
 
     margins {
-        top: Theme.barHeight
+        top: ShellState.isFullscreen ? 0 : Theme.barHeight
     }
 
     color: "transparent"

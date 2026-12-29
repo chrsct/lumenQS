@@ -19,7 +19,7 @@ PanelWindow {
     }
 
     margins {
-        top: Theme.barHeight
+        top: ShellState.isFullscreen ? 0 : Theme.barHeight
     }
 
     color: "transparent"
@@ -137,7 +137,7 @@ PanelWindow {
         clip: true
         anchors {
             bottom: parent.bottom
-            bottomMargin: 8
+            bottomMargin: ShellState.edgeMargin
             horizontalCenter: parent.horizontalCenter
         }
         Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.OutQuint } }

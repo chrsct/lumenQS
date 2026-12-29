@@ -221,8 +221,8 @@ PanelWindow {
         id: wifiWrapper
         anchors {
             fill: parent
-            bottomMargin: 8
-            rightMargin: 8
+            bottomMargin: ShellState.edgeMargin
+            rightMargin: ShellState.edgeMargin
         }
 
     Canvas {
