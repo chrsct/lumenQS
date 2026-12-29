@@ -9,7 +9,7 @@ echo "==> Detecting system..."
 if command -v pacman >/dev/null 2>&1; then
   echo "==> Arch-based system detected (pacman)"
   sudo pacman -S --needed \
-    awww hyprsunset cava networkmanager bluez bluez-utils brightnessctl \
+    hyprland nautilus awww hyprsunset cava networkmanager bluez bluez-utils brightnessctl \
     wireplumber power-profiles-daemon jq libnotify \
     zsh-autosuggestions ttf-jetbrains-mono-nerd inter-font noto-fonts
   sudo systemctl enable --now NetworkManager.service 2>/dev/null || true
@@ -29,14 +29,14 @@ if command -v pacman >/dev/null 2>&1; then
 elif command -v dnf >/dev/null 2>&1; then
   echo "==> Fedora-based system detected (dnf)"
   sudo dnf install -y \
-    cava bluez brightnessctl wireplumber power-profiles-daemon \
+    hyprland nautilus cava bluez brightnessctl wireplumber power-profiles-daemon \
     jq libnotify zsh-autosuggestions google-noto-sans-fonts
   echo "Note: Install quickshell, awww, and hyprsunset from COPR or source on Fedora."
 elif command -v apt >/dev/null 2>&1; then
   echo "==> Debian/Ubuntu-based system detected (apt)"
   sudo apt update
   sudo apt install -y \
-    cava bluez brightnessctl wireplumber power-profiles-daemon \
+    hyprland nautilus cava bluez brightnessctl wireplumber power-profiles-daemon \
     jq libnotify-bin zsh-autosuggestions fonts-inter fonts-noto
   echo "Note: Install quickshell, awww, and hyprsunset from source on Debian/Ubuntu."
 else
@@ -75,5 +75,11 @@ fi
 if [ -f "$SCRIPT_DIR/extras/wallpaper/default.jpeg" ] && [ ! -f "$HOME/Pictures/wallpaper/default.jpeg" ]; then
   cp "$SCRIPT_DIR/extras/wallpaper/default.jpeg" "$HOME/Pictures/wallpaper/default.jpeg"
 fi
+
+echo "==> Configuring Nautilus defaults..."
+gsettings set org.gnome.nautilus.preferences default-folder-viewer 'icon-view' 2>/dev/null || true
+gsettings set org.gnome.nautilus.preferences show-hidden-files false 2>/dev/null || true
+gsettings set org.gnome.nautilus.preferences show-delete-permanently true 2>/dev/null || true
+gsettings set org.gtk.gtk4.Settings.FileChooser sort-directories-first true 2>/dev/null || true
 
 echo "==> Done! Reboot or log out and back in to start LumenQS."
