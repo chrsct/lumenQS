@@ -11,7 +11,7 @@ if command -v pacman >/dev/null 2>&1; then
   sudo pacman -S --needed \
     hyprland nautilus awww hyprsunset cava networkmanager bluez bluez-utils brightnessctl \
     wireplumber power-profiles-daemon jq libnotify \
-    zsh-autosuggestions ttf-jetbrains-mono-nerd inter-font noto-fonts
+    zsh-autosuggestions ttf-jetbrains-mono-nerd inter-font noto-fonts papirus-icon-theme
   sudo systemctl enable --now NetworkManager.service 2>/dev/null || true
   sudo systemctl enable --now bluetooth.service 2>/dev/null || true
   if command -v yay >/dev/null 2>&1; then
@@ -30,14 +30,14 @@ elif command -v dnf >/dev/null 2>&1; then
   echo "==> Fedora-based system detected (dnf)"
   sudo dnf install -y \
     hyprland nautilus cava bluez brightnessctl wireplumber power-profiles-daemon \
-    jq libnotify zsh-autosuggestions google-noto-sans-fonts
+    jq libnotify zsh-autosuggestions google-noto-sans-fonts papirus-icon-theme
   echo "Note: Install quickshell, awww, and hyprsunset from COPR or source on Fedora."
 elif command -v apt >/dev/null 2>&1; then
   echo "==> Debian/Ubuntu-based system detected (apt)"
   sudo apt update
   sudo apt install -y \
     hyprland nautilus cava bluez brightnessctl wireplumber power-profiles-daemon \
-    jq libnotify-bin zsh-autosuggestions fonts-inter fonts-noto
+    jq libnotify-bin zsh-autosuggestions fonts-inter fonts-noto papirus-icon-theme
   echo "Note: Install quickshell, awww, and hyprsunset from source on Debian/Ubuntu."
 else
   echo "Warning: Unsupported package manager. Install dependencies manually."
@@ -78,8 +78,10 @@ fi
 
 echo "==> Configuring Nautilus defaults..."
 gsettings set org.gnome.nautilus.preferences default-folder-viewer 'icon-view' 2>/dev/null || true
+gsettings set org.gnome.nautilus.icon-view default-zoom-level 'small' 2>/dev/null || true
 gsettings set org.gnome.nautilus.preferences show-hidden-files false 2>/dev/null || true
 gsettings set org.gnome.nautilus.preferences show-delete-permanently true 2>/dev/null || true
 gsettings set org.gtk.gtk4.Settings.FileChooser sort-directories-first true 2>/dev/null || true
+gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark' 2>/dev/null || true
 
 echo "==> Done! Reboot or log out and back in to start LumenQS."
