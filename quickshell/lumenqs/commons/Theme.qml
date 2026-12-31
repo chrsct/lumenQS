@@ -250,6 +250,7 @@ QtObject {
         onTriggered: colorsFile.reload()
     }
 
+    Component.onCompleted: kittySyncTimer.restart()
     onRawFrameBgChanged: kittySyncTimer.restart()
     onAccentChanged: kittySyncTimer.restart()
     onTextPrimaryChanged: kittySyncTimer.restart()
@@ -258,7 +259,7 @@ QtObject {
         interval: 150
         repeat: false
         onTriggered: {
-            var bg = ShellState.lightMode ? "#F8FAFC" : Qt.darker(theme.rawFrameBg, 1.35).toString()
+            var bg = theme.rawFrameBg.toString()
             var fg = theme.textPrimary.toString()
             var acc = theme.accent.toString()
             var sel = theme.rawSurfaceHigh.toString()
@@ -273,6 +274,7 @@ QtObject {
                 + "active_tab_foreground " + bg + "\n"
                 + "inactive_tab_background " + sel + "\n"
                 + "inactive_tab_foreground " + muted + "\n"
+                + "tab_bar_background " + bg + "\n"
                 + "color2 #4ADE80\n"
                 + "color10 #4ADE80\n"
                 + "color4 " + dirCol + "\n"
