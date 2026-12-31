@@ -104,6 +104,7 @@ ShellRoot {
         if (SettingsPersistence.loaded) {
             applyPersistedSettings()
         }
+        ShellState.isFullscreen = Hyprland.focusedWorkspace ? Boolean(Hyprland.focusedWorkspace.hasFullscreen) : false
     }
 
     Connections {
@@ -118,6 +119,13 @@ ShellRoot {
             } else if (event.name === "closewindow" || event.name === "activewindow" || event.name === "workspace") {
                 ShellState.isFullscreen = Hyprland.focusedWorkspace ? Boolean(Hyprland.focusedWorkspace.hasFullscreen) : false
             }
+        }
+    }
+
+    Connections {
+        target: Hyprland.focusedWorkspace
+        function onHasFullscreenChanged() {
+            ShellState.isFullscreen = Hyprland.focusedWorkspace ? Boolean(Hyprland.focusedWorkspace.hasFullscreen) : false
         }
     }
 

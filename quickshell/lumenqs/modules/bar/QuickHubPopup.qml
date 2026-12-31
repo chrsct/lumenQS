@@ -10,7 +10,8 @@ import "../../commons"
 PanelWindow {
     id: popup
 
-    visible: true
+    property bool shown: !ShellState.isFullscreen
+    visible: popup.shown || card.width > 0 || card.height > 0
 
     anchors {
         bottom: true
@@ -60,6 +61,7 @@ PanelWindow {
 
         Canvas {
             id: leftEar
+            visible: card.width > 0 && card.height > 0
             width: popup.radius
             height: popup.radius
             anchors {
@@ -85,6 +87,7 @@ PanelWindow {
 
         Canvas {
             id: topEar
+            visible: card.width > 0 && card.height > 0
             width: popup.radius
             height: popup.radius
             anchors {
@@ -110,8 +113,8 @@ PanelWindow {
 
         Rectangle {
             id: card
-            width: ShellState.hubOpen ? (buttonRow.implicitWidth + 24) : 44
-            height: ShellState.hubOpen ? (buttonRow.implicitHeight + 16) : 34
+            width: popup.shown ? (ShellState.hubOpen ? (buttonRow.implicitWidth + 24) : 44) : 0
+            height: popup.shown ? (ShellState.hubOpen ? (buttonRow.implicitHeight + 16) : 34) : 0
             anchors {
                 bottom: parent.bottom
                 right: parent.right
